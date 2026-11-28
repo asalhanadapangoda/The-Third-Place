@@ -37,7 +37,7 @@ const PILLARS = [
     tagline: "Board & Card Games",
     description:
       "Unplug over tabletop classics and modern strategy games with friends or new faces.",
-    href: "/play-read",
+    href: "/events",
     Icon: Dices,
   },
   {
@@ -46,7 +46,7 @@ const PILLARS = [
     tagline: "Books & Quiet Corners",
     description:
       "Settle into sunlit armchairs with a novel, journal, or magazine from our curated shelves.",
-    href: "/play-read",
+    href: "/space",
     Icon: BookOpen,
   },
   {

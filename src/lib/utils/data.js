@@ -10,10 +10,16 @@ export const DEFAULT_SITE_SETTINGS = {
   phone: "077 220 1989",
   whatsapp_number: "94772201989",
   email: "",
-  address: "TRACE Expert City, Colombo 10, Sri Lanka",
+  address: "The Third Place, Bay X, TRACE Expert City, Colombo 10",
   google_maps_embed_url:
-    "https://www.google.com/maps?q=TRACE+Expert+City+Colombo+10+Sri+Lanka&output=embed",
-  opening_hours: [],
+    "https://www.google.com/maps?q=6.929687966551038,79.8621363860505&z=17&output=embed",
+  opening_hours: [
+    { days: "Monday", time: "8:30 AM – 7:30 PM" },
+    { days: "Tuesday", time: "8:30 AM – 7:30 PM" },
+    { days: "Wednesday", time: "8:30 AM – 7:30 PM" },
+    { days: "Thursday", time: "8:30 AM – 7:30 PM" },
+    { days: "Friday", time: "8:30 AM – 7:30 PM" },
+  ],
   social_links: {},
   seo_title:
     "The Third Place — Coffee Shop & Community Space | TRACE Expert City, Colombo 10",
@@ -28,8 +34,7 @@ export const FALLBACK_PAGES = {
     subtitle:
       "A contemporary coffee shop and community space at TRACE Expert City, Colombo 10.",
     body: "Step into your third place in the heart of Colombo—crafted for slow specialty coffee, unhurried conversations, focused work, curated books, tabletop games, and meaningful community events.",
-    hero_image_url:
-      "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1600&q=80",
+    hero_image_url: "/images/hero-feature.jpg",
     content: {
       promoBanner: "TRACE Expert City · Maradana, Colombo 10",
     },
@@ -240,7 +245,7 @@ export const FALLBACK_EVENTS = [
     event_date: "2026-12-06",
     start_time: "2:30 PM",
     end_time: "6:00 PM",
-    location: "The Third Place, TRACE Expert City, Colombo 10",
+    location: "The Third Place, Bay X, TRACE Expert City, Colombo 10",
     poster_url:
       "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?auto=format&fit=crop&w=1200&q=80",
     registration_url: "https://wa.me/94772201989",
@@ -261,7 +266,7 @@ export const FALLBACK_EVENTS = [
     event_date: "2026-12-11",
     start_time: "6:00 PM",
     end_time: "8:00 PM",
-    location: "The Third Place, TRACE Expert City, Colombo 10",
+    location: "The Third Place, Bay X, TRACE Expert City, Colombo 10",
     poster_url:
       "https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=80",
     registration_url: "https://wa.me/94772201989",
@@ -282,7 +287,7 @@ export const FALLBACK_EVENTS = [
     event_date: "2026-12-19",
     start_time: "9:30 AM",
     end_time: "11:30 AM",
-    location: "The Third Place, TRACE Expert City, Colombo 10",
+    location: "The Third Place, Bay X, TRACE Expert City, Colombo 10",
     poster_url:
       "https://images.unsplash.com/photo-1442512595331-e89e73853f31?auto=format&fit=crop&w=1200&q=80",
     registration_url: "https://wa.me/94772201989",
@@ -303,7 +308,7 @@ export const FALLBACK_EVENTS = [
     event_date: "2026-11-08",
     start_time: "6:30 PM",
     end_time: "9:00 PM",
-    location: "The Third Place, TRACE Expert City, Colombo 10",
+    location: "The Third Place, Bay X, TRACE Expert City, Colombo 10",
     poster_url:
       "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80",
     registration_url: "",
@@ -380,9 +385,14 @@ export async function getSiteSettings() {
     return {
       ...DEFAULT_SITE_SETTINGS,
       ...data,
-      opening_hours: Array.isArray(data.opening_hours)
-        ? data.opening_hours
-        : DEFAULT_SITE_SETTINGS.opening_hours,
+      address:
+        !data.address || data.address === "TRACE Expert City, Colombo 10, Sri Lanka"
+          ? DEFAULT_SITE_SETTINGS.address
+          : data.address,
+      opening_hours:
+        Array.isArray(data.opening_hours) && data.opening_hours.length > 0
+          ? data.opening_hours
+          : DEFAULT_SITE_SETTINGS.opening_hours,
       social_links: data.social_links || {},
     };
   } catch {

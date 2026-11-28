@@ -1,13 +1,12 @@
+import Image from "next/image";
 import Link from "next/link";
 import { MapPin, Phone, MessageCircle, Clock, ExternalLink } from "lucide-react";
 import Container from "@/components/ui/Container";
-import BrandLogo from "@/components/ui/BrandLogo";
 
 const FOOTER_LINKS = [
   { label: "Home", href: "/" },
   { label: "Our Story", href: "/story" },
-  { label: "Sip – Menu", href: "/menu" },
-  { label: "Play & Read", href: "/play-read" },
+  { label: "Menu", href: "/menu" },
   { label: "Events – Join In", href: "/events" },
   { label: "Our Space", href: "/space" },
   { label: "Gallery", href: "/gallery" },
@@ -17,7 +16,8 @@ const FOOTER_LINKS = [
 export default function Footer({ settings }) {
   const phone = settings?.phone || "077 220 1989";
   const whatsapp = settings?.whatsapp_number || "94772201989";
-  const address = settings?.address || "TRACE Expert City, Colombo 10, Sri Lanka";
+  const address =
+    settings?.address || "The Third Place, Bay X, TRACE Expert City, Colombo 10";
   const hours = settings?.opening_hours || [];
   const socials = settings?.social_links || {};
   const activeSocials = Object.entries(socials).filter(([, url]) => Boolean(url));
@@ -28,8 +28,14 @@ export default function Footer({ settings }) {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-5">
-            <Link href="/">
-              <BrandLogo light />
+            <Link href="/" className="inline-block">
+              <Image
+                src="/logo/the-third-place-footer-logo.png"
+                alt="The Third Place — Not Home. Not Work. Just Right."
+                width={180}
+                height={165}
+                className="h-auto w-36 sm:w-44 object-contain transition-opacity hover:opacity-90"
+              />
             </Link>
             <p className="font-sans text-sm leading-relaxed text-cream/80 max-w-sm">
               A welcoming coffee shop and community space at TRACE Expert City,
@@ -117,7 +123,7 @@ export default function Footer({ settings }) {
                 <p>{address}</p>
               </div>
               <a
-                href="https://www.google.com/maps/search/?api=1&query=TRACE+Expert+City+Colombo+10+Sri+Lanka"
+                href="https://maps.app.goo.gl/Se6Znqf6DW1dRcsX8"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-cream underline underline-offset-4 hover:text-cream/80"
@@ -149,9 +155,6 @@ export default function Footer({ settings }) {
           <p>© {new Date().getFullYear()} The Third Place · TRACE Expert City, Colombo 10.</p>
           <div className="flex items-center gap-5">
             <span>Not Home. Not Work. Just Right.</span>
-            <Link href="/admin" className="hover:text-cream transition-colors">
-              Admin
-            </Link>
           </div>
         </div>
       </Container>

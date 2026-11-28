@@ -11,7 +11,9 @@ export default function SettingsManager({ settings }) {
     phone: settings?.phone || "077 220 1989",
     whatsapp_number: settings?.whatsapp_number || "94772201989",
     email: settings?.email || "",
-    address: settings?.address || "TRACE Expert City, Colombo 10, Sri Lanka",
+    address:
+      settings?.address ||
+      "The Third Place, Bay X, TRACE Expert City, Colombo 10",
     google_maps_embed_url: settings?.google_maps_embed_url || "",
     opening_hours_json: JSON.stringify(settings?.opening_hours || [], null, 2),
     instagram_url: settings?.social_links?.instagram || "",

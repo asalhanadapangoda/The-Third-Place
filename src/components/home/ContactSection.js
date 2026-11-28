@@ -7,11 +7,14 @@ import { FadeIn } from "@/components/ui/MotionPrimitives";
 export default function ContactSection({ settings }) {
   const phone = settings?.phone || "077 220 1989";
   const whatsapp = settings?.whatsapp_number || "94772201989";
-  const address = settings?.address || "TRACE Expert City, Colombo 10, Sri Lanka";
+  const address =
+    settings?.address || "The Third Place, Bay X, TRACE Expert City, Colombo 10";
   const hours = settings?.opening_hours || [];
+  const rawMapUrl = settings?.google_maps_embed_url;
   const mapUrl =
-    settings?.google_maps_embed_url ||
-    "https://www.google.com/maps?q=TRACE+Expert+City+Colombo+10+Sri+Lanka&output=embed";
+    !rawMapUrl || rawMapUrl.includes("q=TRACE+Expert+City")
+      ? "https://www.google.com/maps?q=6.929687966551038,79.8621363860505&z=17&output=embed"
+      : rawMapUrl;
 
   return (
     <section className="py-20 lg:py-28 bg-cream">
@@ -34,7 +37,7 @@ export default function ContactSection({ settings }) {
                   <p className="font-semibold text-brown">Address</p>
                   <p className="text-brown/75 mt-0.5">{address}</p>
                   <a
-                    href="https://www.google.com/maps/search/?api=1&query=TRACE+Expert+City+Colombo+10+Sri+Lanka"
+                    href="https://maps.app.goo.gl/Se6Znqf6DW1dRcsX8"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-medium text-primary mt-1.5 hover:underline"
@@ -52,25 +55,10 @@ export default function ContactSection({ settings }) {
                 <div className="font-sans text-sm">
                   <p className="font-semibold text-brown">Opening Hours</p>
                   <div className="text-brown/75 mt-0.5 space-y-0.5">
-                    {hours.length > 0 ? (
-                      hours.map((row) => (
-                        <p key={row.days}>
-                          <span className="font-medium text-brown">{row.days}:</span>{" "}
-                          {row.time}
-                        </p>
-                      ))
-                    ) : (
-                      <p>
-                        Contact us on{" "}
-                        <a
-                          href={`tel:+${whatsapp}`}
-                          className="font-medium text-primary hover:underline"
-                        >
-                          {phone}
-                        </a>{" "}
-                        or WhatsApp for current hours.
-                      </p>
-                    )}
+                    <p>
+                      <span className="font-medium text-brown">Monday – Friday:</span>{" "}
+                      8:30 AM – 7:30 PM
+                    </p>
                   </div>
                 </div>
               </div>

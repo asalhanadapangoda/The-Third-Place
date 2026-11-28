@@ -7,7 +7,6 @@ export default async function sitemap() {
     "",
     "/story",
     "/menu",
-    "/play-read",
     "/events",
     "/space",
     "/gallery",

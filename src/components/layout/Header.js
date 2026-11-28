@@ -13,7 +13,6 @@ const NAV_LINKS = [
   { label: "Home", href: "/" },
   { label: "Our Story", href: "/story" },
   { label: "Menu", href: "/menu" },
-  { label: "Play & Read", href: "/play-read" },
   { label: "Events", href: "/events" },
   { label: "Space", href: "/space" },
   { label: "Gallery", href: "/gallery" },
@@ -65,15 +64,6 @@ export default function Header({ settings }) {
 
           {/* Desktop Actions */}
           <div className="hidden lg:flex items-center gap-3">
-            <a
-              href={`https://wa.me/${whatsapp}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Chat on WhatsApp"
-              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-brown/20 text-primary hover:bg-primary hover:text-cream hover:border-primary transition-colors"
-            >
-              <MessageCircle className="h-4 w-4" />
-            </a>
             <Button href="/menu" variant="primary" size="sm">
               Explore Menu
             </Button>

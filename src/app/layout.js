@@ -73,11 +73,25 @@ const localBusinessJsonLd = {
   servesCuisine: ["Specialty Coffee", "Tea", "Bakery", "Cafe"],
   address: {
     "@type": "PostalAddress",
-    streetAddress: "TRACE Expert City",
+    streetAddress: "Bay X, TRACE Expert City",
     addressLocality: "Colombo 10",
     addressRegion: "Western Province",
     addressCountry: "LK",
   },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: 6.929687966551038,
+    longitude: 79.8621363860505,
+  },
+  hasMap: "https://maps.app.goo.gl/Se6Znqf6DW1dRcsX8",
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:30",
+      closes: "19:30",
+    },
+  ],
 };
 
 export default function RootLayout({ children }) {

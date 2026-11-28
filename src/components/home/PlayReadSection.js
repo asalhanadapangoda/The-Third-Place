@@ -29,12 +29,6 @@ export default function PlayReadSection() {
               description="Whether you want friendly competition over card games or a peaceful hour with a book and a cup of Ceylon tea, our shelves are open for everyone."
             />
           </FadeIn>
-          <FadeIn delay={0.08}>
-            <Button href="/play-read" variant="outline">
-              Explore Play &amp; Read
-              <ArrowRight className="h-4 w-4" />
-            </Button>
-          </FadeIn>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">

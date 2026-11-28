@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { ArrowRight, MapPin, Clock, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
 import { FadeIn, ImageReveal } from "@/components/ui/MotionPrimitives";
@@ -7,40 +7,40 @@ import { getOptimizedImageUrl } from "@/lib/cloudinary/url";
 
 export default function HeroSection({ page, settings }) {
   const heroTitle = page?.title || "Not Home. Not Work. Just Right.";
-  const promoBanner =
-    page?.content?.promoBanner || "TRACE Expert City · Colombo 10";
   const heroSubtitle =
     page?.subtitle ||
     "A warm specialty coffee shop and community space at TRACE Expert City, Colombo 10.";
+  const rawHeroUrl = page?.hero_image_url;
   const heroImage = getOptimizedImageUrl(
-    page?.hero_image_url ||
-      "https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?auto=format&fit=crop&w=1600&q=80",
+    !rawHeroUrl || rawHeroUrl.includes("photo-1501339847302-ac426a4a7cbb")
+      ? "/images/hero-feature.jpg"
+      : rawHeroUrl,
     { width: 1400 }
   );
-  const address = settings?.address || "TRACE Expert City, Colombo 10, Sri Lanka";
-  const firstHours = settings?.opening_hours?.[0];
 
   return (
-    <section className="relative overflow-hidden bg-cream bg-warm-grain border-b border-brown/12">
-      <Container className="py-14 sm:py-20 lg:py-24">
+    <section className="relative overflow-hidden border-b border-brown/12">
+      {/* Full-bleed Hero Background GIF */}
+      <div className="absolute inset-0 z-0">
+        <img
+          src="/images/hero-bg.gif"
+          alt="The Third Place specialty coffee background"
+          className="h-full w-full object-cover"
+        />
+        {/* Dark warm gradient overlay so text and card remain crisp and legible */}
+        <div className="absolute inset-0 bg-gradient-to-r from-brown/85 via-brown/70 to-brown/50" />
+      </div>
+
+      <Container className="relative z-10 py-14 sm:py-20 lg:py-24">
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
           {/* Editorial Copy */}
           <div className="lg:col-span-6 space-y-7">
-            <FadeIn delay={0}>
-              <div className="inline-flex items-center gap-2 rounded-full border border-terracotta/30 bg-surface px-4 py-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-terracotta" />
-                <span className="font-sans text-xs font-medium uppercase tracking-[0.2em] text-terracotta">
-                  {promoBanner}
-                </span>
-              </div>
-            </FadeIn>
-
             <FadeIn delay={0.08}>
-              <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] text-brown">
+              <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] text-cream drop-shadow-sm">
                 {heroTitle === "Not Home. Not Work. Just Right." ? (
                   <>
                     Not Home. <span className="block">Not Work.</span>
-                    <span className="italic text-primary">Just Right.</span>
+                    <span className="italic text-[#7ED4C6]">Just Right.</span>
                   </>
                 ) : (
                   heroTitle
@@ -49,8 +49,8 @@ export default function HeroSection({ page, settings }) {
             </FadeIn>
 
             <FadeIn delay={0.14}>
-              <p className="font-sans text-base sm:text-lg leading-relaxed text-brown/75 max-w-xl">
-                {heroSubtitle} Come for specialty coffee and Ceylon brews—stay
+              <p className="font-sans text-base sm:text-lg leading-relaxed text-cream/90 max-w-xl">
+                {heroSubtitle} Come for specialty coffee and Ceylon brews stay
                 to relax, focus, read, play board games, meet friends, and join
                 a welcoming Colombo community.
               </p>
@@ -62,24 +62,9 @@ export default function HeroSection({ page, settings }) {
                   Explore Menu
                   <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button href="/space" variant="outline" size="lg">
+                <Button href="/space" variant="outlineLight" size="lg">
                   Discover Our Space
                 </Button>
-              </div>
-            </FadeIn>
-
-            <FadeIn delay={0.26}>
-              <div className="pt-6 border-t border-brown/12 flex flex-wrap gap-x-7 gap-y-2.5 font-sans text-xs text-brown/75">
-                <span className="inline-flex items-center gap-2">
-                  <MapPin className="h-4 w-4 text-terracotta shrink-0" />
-                  {address}
-                </span>
-                {firstHours && (
-                  <span className="inline-flex items-center gap-2">
-                    <Clock className="h-4 w-4 text-primary shrink-0" />
-                    {firstHours.days}: {firstHours.time}
-                  </span>
-                )}
               </div>
             </FadeIn>
           </div>
@@ -88,7 +73,7 @@ export default function HeroSection({ page, settings }) {
           <div className="lg:col-span-6">
             <ImageReveal delay={0.12}>
               <div className="relative">
-                <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] w-full overflow-hidden rounded-[2rem] border border-brown/12 shadow-[var(--shadow-elevated)] bg-primary/10">
+                <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] w-full overflow-hidden rounded-[2rem] border border-cream/20 shadow-[var(--shadow-elevated)] bg-primary/10">
                   <Image
                     src={heroImage}
                     alt={`${heroTitle} — The Third Place coffee shop at TRACE Expert City, Colombo`}

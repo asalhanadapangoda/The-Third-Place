@@ -4,10 +4,10 @@ export default function BrandLogo({ light = false, compact = false }) {
   return (
     <div className="inline-flex items-center gap-3 group">
       <Image
-        src="/logo/the-third-place-logo.svg"
+        src="/logo/the-third-place-logo.png"
         alt="The Third Place logo — coffee bean and botanical sprout"
-        width={compact ? 38 : 44}
-        height={compact ? 38 : 44}
+        width={compact ? 42 : 52}
+        height={compact ? 42 : 52}
         priority
         className="rounded-full transition-transform duration-300 group-hover:scale-105 shrink-0"
       />
