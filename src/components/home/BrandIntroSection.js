@@ -28,7 +28,7 @@ const PILLARS = [
     tagline: "Real Community & Connection",
     description:
       "Tables designed for catching up with friends, networking, and unhurried conversations.",
-    href: "/story",
+    href: "/space",
     Icon: MessageCircle,
   },
   {
@@ -37,7 +37,7 @@ const PILLARS = [
     tagline: "Board & Card Games",
     description:
       "Unplug over tabletop classics and modern strategy games with friends or new faces.",
-    href: "/events",
+    href: "/space",
     Icon: Dices,
   },
   {

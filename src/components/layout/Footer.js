@@ -119,18 +119,20 @@ export default function Footer({ settings }) {
             </p>
             <div className="space-y-3 font-sans text-sm text-cream/85">
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-cream/60 shrink-0 mt-0.5" />
-                <p>{address}</p>
+                <MapPin className="h-4 w-4 text-cream/60 shrink-0 mt-1" />
+                <div className="space-y-2">
+                  <p className="leading-relaxed">{address}</p>
+                  <a
+                    href="https://maps.app.goo.gl/Se6Znqf6DW1dRcsX8"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-cream underline underline-offset-4 hover:text-cream/80"
+                  >
+                    Get Directions
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
+                </div>
               </div>
-              <a
-                href="https://maps.app.goo.gl/Se6Znqf6DW1dRcsX8"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-cream underline underline-offset-4 hover:text-cream/80"
-              >
-                Get Directions
-                <ExternalLink className="h-3 w-3" />
-              </a>
 
               {activeSocials.length > 0 && (
                 <div className="pt-3 flex flex-wrap gap-3">

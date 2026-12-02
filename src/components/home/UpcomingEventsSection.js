@@ -30,7 +30,7 @@ export default function UpcomingEventsSection({ events = [] }) {
           <FadeIn>
             <SectionHeading
               eyebrow="Join In — Events"
-              title="Upcoming gatherings at TRACE Expert City."
+              title="Gatherings at The Third Place."
               description="From tabletop game socials and silent reading clubs to pour-over coffee workshops—pull up a chair and be part of the community."
             />
           </FadeIn>
@@ -109,7 +109,7 @@ export default function UpcomingEventsSection({ events = [] }) {
                     <div className="pt-4 border-t border-brown/12 flex items-center justify-between gap-3">
                       <span className="inline-flex items-center gap-1.5 font-sans text-xs text-brown/70 truncate">
                         <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
-                        TRACE Expert City
+                        The Third Place
                       </span>
                       <Button
                         href={`/events/${event.slug}`}

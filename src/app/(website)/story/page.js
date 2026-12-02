@@ -71,14 +71,14 @@ export default async function StoryPage() {
               {
                 num: "02",
                 label: "Second Place",
-                title: "Work",
+                title: "Work Place",
                 text: "Where ambition, deadlines, and structured productivity live.",
               },
               {
                 num: "03",
                 label: "The Third Place",
                 title: "Just Right",
-                text: "Our warm community space at TRACE Expert City—built for coffee, creativity, relaxation, and real human connection.",
+                text: "Our warm community space at The Third Place—built for coffee, creativity, relaxation, and real human connection.",
               },
             ].map((item, idx) => (
               <div
