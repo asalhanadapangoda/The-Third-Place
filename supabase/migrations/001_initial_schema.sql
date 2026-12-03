@@ -91,7 +91,6 @@ create table if not exists public.events (
   end_date date,
   start_time text not null,
   end_time text,
-  location text not null default 'The Third Place, TRACE Expert City, Colombo 10',
   location text not null default 'The Third Place, Bay X, TRACE Expert City, Colombo 10',
   poster_url text,
   poster_public_id text,

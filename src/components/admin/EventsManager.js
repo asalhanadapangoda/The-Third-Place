@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Plus, Trash2, Edit2, Eye, EyeOff } from "lucide-react";
 import Button from "@/components/ui/Button";
 import ImageUploader from "@/components/admin/ImageUploader";
@@ -16,7 +17,7 @@ const EMPTY_EVENT = {
   end_date: "",
   start_time: "6:00 PM",
   end_time: "8:30 PM",
-  location: "The Third Place, TRACE Expert City, Colombo 10",
+  location: "The Third Place, Bay X, TRACE Expert City, Colombo 10",
   poster_url: "",
   poster_public_id: "",
   registration_url: "",
@@ -27,6 +28,7 @@ const EMPTY_EVENT = {
 };
 
 export default function EventsManager({ events = [] }) {
+  const router = useRouter();
   const [form, setForm] = useState(EMPTY_EVENT);
   const [statusMsg, setStatusMsg] = useState("");
   const [saving, setSaving] = useState(false);
@@ -40,6 +42,7 @@ export default function EventsManager({ events = [] }) {
     if (res.ok) {
       setStatusMsg(form.id ? "Event updated." : "Event created.");
       setForm(EMPTY_EVENT);
+      router.refresh();
     } else {
       setStatusMsg(res.error || "Could not save event.");
     }
@@ -148,15 +151,15 @@ export default function EventsManager({ events = [] }) {
               onChange={(e) => setForm({ ...form, status: e.target.value })}
               className="w-full rounded-xl border border-brown/20 bg-cream px-3.5 py-2.5 text-sm"
             >
+              <option value="published">Published (Upcoming)</option>
+              <option value="completed">Completed (Past Event)</option>
               <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="completed">Completed</option>
               <option value="cancelled">Cancelled</option>
             </select>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label className="block font-sans text-xs uppercase tracking-wider text-brown/75 mb-1.5">
               Location
@@ -164,6 +167,19 @@ export default function EventsManager({ events = [] }) {
             <input
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
+              className="w-full rounded-xl border border-brown/20 bg-cream px-3.5 py-2.5 text-sm"
+            />
+          </div>
+          <div>
+            <label className="block font-sans text-xs uppercase tracking-wider text-brown/75 mb-1.5">
+              Capacity / Badge Label (optional)
+            </label>
+            <input
+              value={form.capacity_label}
+              onChange={(e) =>
+                setForm({ ...form, capacity_label: e.target.value })
+              }
+              placeholder="e.g. Limited to 12 Guests"
               className="w-full rounded-xl border border-brown/20 bg-cream px-3.5 py-2.5 text-sm"
             />
           </div>
@@ -230,17 +246,33 @@ export default function EventsManager({ events = [] }) {
           </label>
         </div>
 
-        <ImageUploader
-          folder="events"
-          label="Event Poster (Cloudinary)"
-          value={form.poster_url}
-          onUpload={({ url, publicId }) =>
-            setForm({ ...form, poster_url: url, poster_public_id: publicId })
-          }
-          onClear={() =>
-            setForm({ ...form, poster_url: "", poster_public_id: "" })
-          }
-        />
+        <div className="space-y-4">
+          <ImageUploader
+            folder="events"
+            label="Event Poster (Cloudinary)"
+            value={form.poster_url}
+            onUpload={({ url, publicId }) =>
+              setForm({ ...form, poster_url: url, poster_public_id: publicId })
+            }
+            onClear={() =>
+              setForm({ ...form, poster_url: "", poster_public_id: "" })
+            }
+          />
+          <div>
+            <label className="block font-sans text-xs uppercase tracking-wider text-brown/75 mb-1.5">
+              Or Paste Poster Image URL (optional)
+            </label>
+            <input
+              type="url"
+              value={form.poster_url}
+              onChange={(e) =>
+                setForm({ ...form, poster_url: e.target.value, poster_public_id: "" })
+              }
+              placeholder="https://..."
+              className="w-full rounded-xl border border-brown/20 bg-cream px-3.5 py-2.5 text-sm"
+            />
+          </div>
+        </div>
 
         <Button type="submit" variant="primary" disabled={saving}>
           <Plus className="h-4 w-4" />
@@ -277,9 +309,11 @@ export default function EventsManager({ events = [] }) {
                   <td className="px-5 py-3.5">
                     <button
                       type="button"
-                      onClick={() =>
-                        toggleEventPublished(evt.id, !evt.is_published)
-                      }
+                      onClick={async () => {
+                        const res = await toggleEventPublished(evt.id, !evt.is_published);
+                        if (res.ok) router.refresh();
+                        else setStatusMsg(res.error || "Could not update visibility.");
+                      }}
                       className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs cursor-pointer ${
                         evt.is_published
                           ? "bg-primary/10 text-primary"
@@ -313,7 +347,10 @@ export default function EventsManager({ events = [] }) {
                           poster_public_id: evt.poster_public_id || "",
                           registration_url: evt.registration_url || "",
                           capacity_label: evt.capacity_label || "",
-                          status: evt.status || "upcoming",
+                          status:
+                            evt.status === "upcoming"
+                              ? "published"
+                              : evt.status || "published",
                           is_published: Boolean(evt.is_published),
                           is_featured: Boolean(evt.is_featured),
                         })
@@ -324,7 +361,15 @@ export default function EventsManager({ events = [] }) {
                     </button>
                     <button
                       type="button"
-                      onClick={() => deleteEvent(evt.id, evt.poster_public_id)}
+                      onClick={async () => {
+                        const res = await deleteEvent(evt.id, evt.poster_public_id);
+                        if (res.ok) {
+                          setStatusMsg("Event deleted.");
+                          router.refresh();
+                        } else {
+                          setStatusMsg(res.error || "Could not delete event.");
+                        }
+                      }}
                       className="inline-flex p-1.5 rounded-lg text-terracotta hover:bg-terracotta/10 cursor-pointer"
                     >
                       <Trash2 className="h-4 w-4" />

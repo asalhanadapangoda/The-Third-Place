@@ -57,7 +57,7 @@ export const eventSchema = z.object({
     .trim()
     .min(3)
     .max(200)
-    .default("The Third Place, TRACE Expert City, Colombo 10"),
+    .default("The Third Place, Bay X, TRACE Expert City, Colombo 10"),
   poster_url: z.string().trim().url().optional().or(z.literal("")),
   poster_public_id: z.string().trim().optional().or(z.literal("")),
   registration_url: z.string().trim().url("Must be a valid URL.").optional().or(z.literal("")),

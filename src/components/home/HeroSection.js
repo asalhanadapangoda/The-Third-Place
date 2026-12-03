@@ -19,24 +19,24 @@ export default function HeroSection({ page, settings }) {
   );
 
   return (
-    <section className="relative overflow-hidden border-b border-brown/12">
+    <section className="relative overflow-hidden border-b border-brown/12 lg:min-h-[calc(100vh-3.5rem)] lg:flex lg:items-center">
       {/* Full-bleed Hero Background GIF */}
       <div className="absolute inset-0 z-0">
         <img
           src="/images/hero-bg.gif"
           alt="The Third Place specialty coffee background"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-cover object-center"
         />
         {/* Dark warm gradient overlay so text and card remain crisp and legible */}
         <div className="absolute inset-0 bg-gradient-to-r from-brown/85 via-brown/70 to-brown/50" />
       </div>
 
-      <Container className="relative z-10 py-14 sm:py-20 lg:py-24">
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
+      <Container className="relative z-10 w-full py-10 sm:py-14 lg:py-16">
+        <div className="grid grid-cols-1 gap-8 lg:gap-10 lg:grid-cols-12 lg:items-center">
           {/* Editorial Copy */}
-          <div className="lg:col-span-6 space-y-7">
+          <div className="lg:col-span-6 space-y-5">
             <FadeIn delay={0.08}>
-              <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl font-semibold leading-[1.03] text-cream drop-shadow-sm">
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.04] text-cream drop-shadow-sm">
                 {heroTitle === "Not Home. Not Work. Just Right." ? (
                   <>
                     Not Home. <span className="block">Not Work.</span>
@@ -49,20 +49,20 @@ export default function HeroSection({ page, settings }) {
             </FadeIn>
 
             <FadeIn delay={0.14}>
-              <p className="font-sans text-base sm:text-lg leading-relaxed text-cream/90 max-w-xl">
-                {heroSubtitle} Come for specialty coffee and Ceylon brews stay
+              <p className="font-sans text-sm sm:text-base leading-relaxed text-cream/90 max-w-lg">
+                {heroSubtitle} Come for specialty coffee and Ceylon brews—stay
                 to relax, focus, read, play board games, meet friends, and join
                 a welcoming Colombo community.
               </p>
             </FadeIn>
 
             <FadeIn delay={0.2}>
-              <div className="flex flex-wrap items-center gap-4 pt-1">
-                <Button href="/menu" variant="primary" size="lg">
+              <div className="flex flex-wrap items-center gap-3.5 pt-1">
+                <Button href="/menu" variant="primary" size="md">
                   Explore Menu
                   <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button href="/space" variant="outlineLight" size="lg">
+                <Button href="/space" variant="outlineLight" size="md">
                   Discover Our Space
                 </Button>
               </div>
@@ -72,23 +72,23 @@ export default function HeroSection({ page, settings }) {
           {/* Photography-First Hero Composition */}
           <div className="lg:col-span-6">
             <ImageReveal delay={0.12}>
-              <div className="relative">
-                <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] w-full overflow-hidden rounded-[2rem] border border-cream/20 shadow-[var(--shadow-elevated)] bg-primary/10">
+              <div className="relative max-w-[450px] mx-auto lg:ml-auto lg:mr-0">
+                <div className="relative aspect-[4/5] w-full overflow-hidden rounded-[1.85rem] border border-cream/20 shadow-[var(--shadow-elevated)] bg-primary/10">
                   <Image
                     src={heroImage}
                     alt={`${heroTitle} — The Third Place coffee shop at TRACE Expert City, Colombo`}
                     fill
                     priority
-                    sizes="(max-width: 1024px) 100vw, 48vw"
+                    sizes="(max-width: 1024px) 100vw, 450px"
                     className="object-cover"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-brown/55 via-transparent to-transparent" />
-                  <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-end justify-between gap-4 text-cream">
+                  <div className="absolute inset-0 bg-gradient-to-t from-brown/65 via-transparent to-transparent" />
+                  <div className="absolute bottom-5 left-5 right-5 flex flex-wrap items-end justify-between sm:justify-end sm:text-right gap-4 text-cream">
                     <div>
-                      <p className="font-sans text-[11px] uppercase tracking-[0.22em] text-cream/80">
+                      <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-cream/85">
                         Colombo’s Urban Botanical Café
                       </p>
-                      <p className="font-display text-2xl sm:text-3xl italic leading-tight mt-1">
+                      <p className="font-display text-lg sm:text-xl italic leading-tight mt-0.5">
                         Sip · Chat · Play · Read · Join In
                       </p>
                     </div>
@@ -96,9 +96,9 @@ export default function HeroSection({ page, settings }) {
                 </div>
 
                 {/* Floating editorial badge */}
-                <div className="hidden sm:flex absolute -bottom-5 -left-6 rounded-2xl bg-primary text-cream px-5 py-4 shadow-[var(--shadow-soft)] border border-cream/15 items-center gap-4">
+                <div className="hidden sm:flex absolute -bottom-5 -left-6 rounded-2xl bg-primary text-cream px-5 py-4 shadow-[var(--shadow-soft)] border border-cream/15 items-center gap-3">
                   <div>
-                    <p className="font-sans text-[10px] uppercase tracking-[0.2em] text-cream/75">
+                    <p className="font-sans text-[11px] uppercase tracking-[0.2em] text-cream/75">
                       Call or WhatsApp
                     </p>
                     <a
