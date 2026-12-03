@@ -37,11 +37,12 @@ export default function PlayReadSection() {
             <div className="h-full rounded-3xl bg-cream border border-brown/12 overflow-hidden flex flex-col">
               <div className="relative aspect-[16/9] w-full overflow-hidden">
                 <Image
-                  src="https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?auto=format&fit=crop&w=1100&q=80"
-                  alt="Board games and card games on a wooden café table"
+                  src="/images/play-chess.jpg"
+                  alt="Chess board and pieces on a wooden café table at The Third Place"
                   fill
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
-                  className="object-cover"
+                  className="object-cover object-[center_72%]"
                 />
               </div>
               <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between">
@@ -76,9 +77,10 @@ export default function PlayReadSection() {
             <div className="h-full rounded-3xl bg-cream border border-brown/12 overflow-hidden flex flex-col">
               <div className="relative aspect-[16/9] w-full overflow-hidden">
                 <Image
-                  src="https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1100&q=80"
+                  src="/images/read-books.jpg"
                   alt="Curated books and calm reading space at The Third Place"
                   fill
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />

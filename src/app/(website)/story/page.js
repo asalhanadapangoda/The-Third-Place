@@ -42,13 +42,16 @@ export default async function StoryPage() {
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border border-brown/12 shadow-[var(--shadow-elevated)]">
                 <Image
                   src={getOptimizedImageUrl(
-                    story.hero_image_url ||
-                      "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=80",
+                    !story.hero_image_url ||
+                      story.hero_image_url.includes("photo-1495474472287-4d71bcdd2085")
+                      ? "/images/story-coffee.jpg"
+                      : story.hero_image_url,
                     { width: 1200 }
                   )}
                   alt="Specialty coffee preparation at The Third Place Colombo"
                   fill
                   priority
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />

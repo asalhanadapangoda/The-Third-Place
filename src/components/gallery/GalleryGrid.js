@@ -78,17 +78,10 @@ export default function GalleryGrid({ images = [] }) {
                   })}
                   alt={img.alt_text || img.title}
                   fill
+                  unoptimized
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                   className="object-cover transition-transform duration-500 group-hover:scale-105"
                 />
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brown/80 via-brown/25 to-transparent p-5 text-cream opacity-95 group-hover:opacity-100 transition-opacity">
-                  <span className="font-sans text-[10px] uppercase tracking-[0.2em] text-cream/80">
-                    {img.category}
-                  </span>
-                  <p className="font-display text-2xl font-semibold leading-tight">
-                    {img.title}
-                  </p>
-                </div>
               </button>
             ))}
           </div>
@@ -132,6 +125,7 @@ export default function GalleryGrid({ images = [] }) {
                 src={getOptimizedImageUrl(lightbox.image_url, { width: 1600 })}
                 alt={lightbox.alt_text || lightbox.title}
                 fill
+                unoptimized
                 sizes="90vw"
                 className="object-cover"
               />

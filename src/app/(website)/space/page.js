@@ -61,13 +61,16 @@ export default async function SpacePage() {
               <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[2rem] border border-brown/12 shadow-[var(--shadow-elevated)]">
                 <Image
                   src={getOptimizedImageUrl(
-                    space.hero_image_url ||
-                      "https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1400&q=80",
+                    !space.hero_image_url ||
+                      space.hero_image_url.includes("photo-1554118811-1e0d58224f24")
+                      ? "/images/community-gathering.jpg"
+                      : space.hero_image_url,
                     { width: 1200 }
                   )}
                   alt="Warm botanical interior of The Third Place café at TRACE Expert City"
                   fill
                   priority
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />

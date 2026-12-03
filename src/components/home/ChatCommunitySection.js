@@ -30,9 +30,11 @@ const COMMUNITY_POINTS = [
 ];
 
 export default function ChatCommunitySection({ page }) {
+  const rawUrl = page?.hero_image_url;
   const imageUrl = getOptimizedImageUrl(
-    page?.hero_image_url ||
-      "https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=1400&q=80",
+    !rawUrl || rawUrl.includes("photo-1521017432531-fbd92d768814")
+      ? "/images/community-gathering.jpg"
+      : rawUrl,
     { width: 1200 }
   );
 
@@ -94,6 +96,7 @@ export default function ChatCommunitySection({ page }) {
                   src={imageUrl}
                   alt="People conversing and collaborating over coffee at The Third Place"
                   fill
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />
