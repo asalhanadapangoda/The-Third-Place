@@ -28,7 +28,7 @@ export default function EventsExplorer({ events = [] }) {
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-wrap gap-2.5">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:gap-2.5">
         {[
           { id: "upcoming", label: "Upcoming Events" },
           { id: "past", label: "Previous Events" },
@@ -38,7 +38,7 @@ export default function EventsExplorer({ events = [] }) {
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`rounded-full px-5 py-2.5 font-sans text-sm font-medium transition-colors cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 sm:px-5 py-2 sm:py-2.5 font-sans text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
               filter === tab.id
                 ? "bg-primary text-cream"
                 : "bg-surface text-brown/80 border border-brown/15 hover:border-primary/40 hover:text-primary"

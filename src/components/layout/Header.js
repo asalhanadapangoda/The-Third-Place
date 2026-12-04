@@ -29,8 +29,8 @@ export default function Header({ settings }) {
   return (
     <header className="sticky top-0 z-50 bg-cream/95 backdrop-blur-md border-b border-brown/12">
       <Container>
-        <div className="flex h-20 items-center justify-between gap-6">
-          <Link href="/" onClick={() => setMobileOpen(false)}>
+        <div className="flex h-16 sm:h-20 items-center justify-between gap-3 sm:gap-6">
+          <Link href="/" onClick={() => setMobileOpen(false)} className="min-w-0">
             <BrandLogo />
           </Link>
 
@@ -75,7 +75,7 @@ export default function Header({ settings }) {
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-brown/20 text-brown hover:border-primary hover:text-primary transition-colors cursor-pointer"
+            className="lg:hidden shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full border border-brown/20 text-brown hover:border-primary hover:text-primary transition-colors cursor-pointer"
           >
             {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -92,7 +92,7 @@ export default function Header({ settings }) {
             transition={{ duration: 0.22 }}
             className="lg:hidden overflow-hidden border-t border-brown/12 bg-cream"
           >
-            <Container className="py-6 flex flex-col gap-4">
+            <Container className="py-5 flex flex-col gap-4 max-h-[calc(100dvh-4rem)] overflow-y-auto">
               <nav aria-label="Mobile Navigation" className="flex flex-col gap-1">
                 {NAV_LINKS.map((link) => {
                   const isActive = pathname === link.href;
@@ -113,21 +113,31 @@ export default function Header({ settings }) {
                 })}
               </nav>
 
-              <div className="pt-4 border-t border-brown/12 grid grid-cols-2 gap-3">
+              <Button
+                href="/menu"
+                variant="primary"
+                size="md"
+                onClick={() => setMobileOpen(false)}
+                className="w-full"
+              >
+                Explore Menu
+              </Button>
+
+              <div className="pt-4 border-t border-brown/12 grid grid-cols-2 gap-2.5">
                 <a
                   href={`tel:+${whatsapp}`}
-                  className="inline-flex items-center justify-center gap-2 rounded-full border border-brown/25 py-2.5 px-4 font-sans text-xs font-medium text-brown hover:border-primary hover:text-primary"
+                  className="inline-flex items-center justify-center gap-2 rounded-full border border-brown/25 py-2.5 px-3 font-sans text-xs font-medium text-brown hover:border-primary hover:text-primary truncate"
                 >
-                  <Phone className="h-3.5 w-3.5" />
-                  {phone}
+                  <Phone className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">{phone}</span>
                 </a>
                 <a
                   href={`https://wa.me/${whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary py-2.5 px-4 font-sans text-xs font-medium text-cream hover:bg-primary-hover"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-primary py-2.5 px-3 font-sans text-xs font-medium text-cream hover:bg-primary-hover truncate"
                 >
-                  <MessageCircle className="h-3.5 w-3.5" />
+                  <MessageCircle className="h-3.5 w-3.5 shrink-0" />
                   WhatsApp
                 </a>
               </div>

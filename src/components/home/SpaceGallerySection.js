@@ -10,9 +10,9 @@ export default function SpaceGallerySection({ images = [] }) {
   const previewImages = images.slice(0, 6);
 
   return (
-    <section className="py-20 lg:py-28 bg-surface border-b border-brown/12">
+    <section className="py-14 sm:py-20 lg:py-28 bg-surface border-b border-brown/12">
       <Container>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10 sm:mb-14">
           <FadeIn>
             <SectionHeading
               eyebrow="Space & Gallery"
@@ -20,11 +20,11 @@ export default function SpaceGallerySection({ images = [] }) {
               description="Urban botanical calm, natural timber, morning light, and the unmistakable warmth of Colombo’s favorite gathering spot."
             />
           </FadeIn>
-          <FadeIn delay={0.08} className="flex flex-wrap gap-3">
-            <Button href="/space" variant="outline">
+          <FadeIn delay={0.08} className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
+            <Button href="/space" variant="outline" className="w-full sm:w-auto">
               Discover Our Space
             </Button>
-            <Button href="/gallery" variant="primary">
+            <Button href="/gallery" variant="primary" className="w-full sm:w-auto">
               Full Gallery
               <ArrowRight className="h-4 w-4" />
             </Button>

@@ -57,12 +57,12 @@ export default function HeroSection({ page, settings }) {
             </FadeIn>
 
             <FadeIn delay={0.2}>
-              <div className="flex flex-wrap items-center gap-3.5 pt-1">
-                <Button href="/menu" variant="primary" size="md">
+              <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 sm:gap-3.5 pt-1">
+                <Button href="/menu" variant="primary" size="md" className="w-full sm:w-auto">
                   Explore Menu
                   <ArrowRight className="h-4 w-4" />
                 </Button>
-                <Button href="/space" variant="outlineLight" size="md">
+                <Button href="/space" variant="outlineLight" size="md" className="w-full sm:w-auto">
                   Discover Our Space
                 </Button>
               </div>

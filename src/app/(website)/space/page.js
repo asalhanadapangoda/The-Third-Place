@@ -112,7 +112,7 @@ export default async function SpacePage() {
               align="center"
               className="mb-10"
             />
-            <div className="rounded-3xl bg-cream border border-brown/12 p-7 sm:p-10 shadow-[var(--shadow-soft)]">
+            <div className="rounded-3xl bg-cream border border-brown/12 p-5 sm:p-10 shadow-[var(--shadow-soft)]">
               <ContactForm defaultTopic="Space Booking" showBookingFields />
             </div>
           </div>

@@ -20,7 +20,7 @@ export default function EnquiriesManager({ enquiries = [] }) {
       {enquiries.map((enq) => (
         <article
           key={enq.id}
-          className="rounded-2xl bg-surface border border-brown/12 p-6 space-y-4"
+          className="rounded-2xl bg-surface border border-brown/12 p-4 sm:p-6 space-y-4"
         >
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
@@ -35,7 +35,7 @@ export default function EnquiriesManager({ enquiries = [] }) {
               <div className="mt-2 flex flex-wrap gap-4 font-sans text-xs text-brown/75">
                 <a
                   href={`mailto:${enq.email}`}
-                  className="inline-flex items-center gap-1.5 hover:text-primary"
+                  className="inline-flex items-center gap-1.5 hover:text-primary break-all sm:break-normal"
                 >
                   <Mail className="h-3.5 w-3.5" />
                   {enq.email}

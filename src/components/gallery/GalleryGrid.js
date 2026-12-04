@@ -38,13 +38,13 @@ export default function GalleryGrid({ images = [] }) {
 
   return (
     <div className="space-y-10">
-      <div className="flex flex-wrap gap-2">
+      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap">
         {CATEGORIES.map((cat) => (
           <button
             key={cat}
             type="button"
             onClick={() => handleCategoryChange(cat)}
-            className={`rounded-full px-4 py-2 font-sans text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-sans text-xs sm:text-sm font-medium transition-colors cursor-pointer ${
               category === cat
                 ? "bg-primary text-cream"
                 : "bg-surface text-brown/80 border border-brown/15 hover:border-primary/40 hover:text-primary"
@@ -106,7 +106,7 @@ export default function GalleryGrid({ images = [] }) {
           aria-modal="true"
           aria-label={lightbox.title}
           onClick={() => setLightbox(null)}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-brown/90 p-4 sm:p-8 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-brown/90 p-3 sm:p-8 backdrop-blur-sm"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -116,11 +116,11 @@ export default function GalleryGrid({ images = [] }) {
               type="button"
               aria-label="Close photograph"
               onClick={() => setLightbox(null)}
-              className="absolute top-4 right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-cream/90 text-brown hover:bg-primary hover:text-cream transition-colors cursor-pointer"
+              className="absolute top-3 right-3 sm:top-4 sm:right-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-cream/90 text-brown hover:bg-primary hover:text-cream transition-colors cursor-pointer"
             >
               <X className="h-5 w-5" />
             </button>
-            <div className="relative aspect-[16/10] w-full bg-brown/10">
+            <div className="relative aspect-[4/3] sm:aspect-[16/10] max-h-[70dvh] w-full bg-brown/10">
               <Image
                 src={getOptimizedImageUrl(lightbox.image_url, { width: 1600 })}
                 alt={lightbox.alt_text || lightbox.title}
@@ -130,7 +130,7 @@ export default function GalleryGrid({ images = [] }) {
                 className="object-cover"
               />
             </div>
-            <div className="p-6 flex items-center justify-between gap-4">
+            <div className="p-4 sm:p-6 flex items-center justify-between gap-4">
               <div>
                 <p className="font-sans text-xs uppercase tracking-[0.18em] text-terracotta">
                   {lightbox.category}

@@ -17,7 +17,7 @@ export default function ContactSection({ settings }) {
       : rawMapUrl;
 
   return (
-    <section className="py-20 lg:py-28 bg-cream">
+    <section className="py-14 sm:py-20 lg:py-28 bg-cream">
       <Container>
         <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-start">
           {/* Verified Location & Direct Contact */}
@@ -66,18 +66,18 @@ export default function ContactSection({ settings }) {
               <div className="flex flex-wrap gap-3 pt-2">
                 <a
                   href={`tel:+${whatsapp}`}
-                  className="inline-flex items-center gap-2 rounded-full border border-brown/25 bg-surface px-5 py-2.5 font-sans text-sm font-medium text-brown hover:border-primary hover:text-primary transition-colors"
+                  className="inline-flex flex-1 sm:flex-initial justify-center items-center gap-2 rounded-full border border-brown/25 bg-surface px-4 sm:px-5 py-2.5 font-sans text-sm font-medium text-brown hover:border-primary hover:text-primary transition-colors"
                 >
-                  <Phone className="h-4 w-4 text-primary" />
+                  <Phone className="h-4 w-4 text-primary shrink-0" />
                   {phone}
                 </a>
                 <a
                   href={`https://wa.me/${whatsapp}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-sans text-sm font-medium text-cream hover:bg-primary-hover transition-colors"
+                  className="inline-flex flex-1 sm:flex-initial justify-center items-center gap-2 rounded-full bg-primary px-4 sm:px-5 py-2.5 font-sans text-sm font-medium text-cream hover:bg-primary-hover transition-colors"
                 >
-                  <MessageCircle className="h-4 w-4" />
+                  <MessageCircle className="h-4 w-4 shrink-0" />
                   Chat on WhatsApp
                 </a>
               </div>
@@ -97,7 +97,7 @@ export default function ContactSection({ settings }) {
 
           {/* Validated Contact Form */}
           <FadeIn delay={0.1} className="lg:col-span-7">
-            <div className="rounded-3xl bg-surface border border-brown/12 p-7 sm:p-10 shadow-[var(--shadow-soft)]">
+            <div className="rounded-3xl bg-surface border border-brown/12 p-5 sm:p-10 shadow-[var(--shadow-soft)]">
               <div className="mb-6">
                 <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
                   Send a Note

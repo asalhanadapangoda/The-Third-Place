@@ -12,9 +12,9 @@ export default function SipMenuSection({ items = [] }) {
   const displayItems = featured.length > 0 ? featured : items.slice(0, 6);
 
   return (
-    <section className="py-20 lg:py-28 bg-cream border-b border-brown/12">
+    <section className="py-14 sm:py-20 lg:py-28 bg-cream border-b border-brown/12">
       <Container>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10 sm:mb-14">
           <FadeIn>
             <SectionHeading
               eyebrow="Sip — Featured Menu"

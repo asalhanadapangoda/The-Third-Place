@@ -43,8 +43,8 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-cream bg-warm-grain flex items-center justify-center p-6">
-      <div className="w-full max-w-md rounded-3xl bg-surface border border-brown/12 p-8 sm:p-10 shadow-[var(--shadow-elevated)] space-y-7">
+    <div className="min-h-screen bg-cream bg-warm-grain flex items-center justify-center p-4 sm:p-6">
+      <div className="w-full max-w-md rounded-3xl bg-surface border border-brown/12 p-6 sm:p-10 shadow-[var(--shadow-elevated)] space-y-7">
         <div className="flex flex-col items-center text-center space-y-3">
           <BrandLogo />
           <div className="inline-flex items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1 font-sans text-[11px] font-medium uppercase tracking-[0.18em] text-primary">
@@ -83,7 +83,7 @@ export default function AdminLoginPage() {
                   autoComplete="email"
                   placeholder="admin@thethirdplace.lk"
                   {...register("email")}
-                  className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown focus:border-primary focus:outline-none"
+                  className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown focus:border-primary focus:outline-none"
                 />
                 {errors.email && (
                   <p className="mt-1 text-xs text-terracotta">
@@ -117,7 +117,7 @@ export default function AdminLoginPage() {
                   autoComplete="current-password"
                   placeholder="••••••••"
                   {...register("password")}
-                  className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown focus:border-primary focus:outline-none"
+                  className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown focus:border-primary focus:outline-none"
                 />
                 {errors.password && (
                   <p className="mt-1 text-xs text-terracotta">

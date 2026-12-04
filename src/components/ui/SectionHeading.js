@@ -21,7 +21,7 @@ export default function SectionHeading({
         </span>
       )}
       <h2
-        className={`font-display text-4xl sm:text-5xl font-semibold leading-[1.1] ${
+        className={`font-display text-3xl sm:text-5xl font-semibold leading-[1.1] ${
           light ? "text-cream" : "text-brown"
         }`}
       >
@@ -29,7 +29,7 @@ export default function SectionHeading({
       </h2>
       {description && (
         <p
-          className={`font-sans mt-4 text-base sm:text-lg leading-relaxed ${
+          className={`font-sans mt-4 text-sm sm:text-lg leading-relaxed ${
             light ? "text-cream/80" : "text-brown/75"
           }`}
         >

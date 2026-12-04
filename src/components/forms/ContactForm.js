@@ -101,7 +101,7 @@ export default function ContactForm({
             type="text"
             placeholder="Amaya Perera"
             {...register("name")}
-            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
           />
           {errors.name && (
             <p className="mt-1.5 text-xs text-terracotta">{errors.name.message}</p>
@@ -120,7 +120,7 @@ export default function ContactForm({
             type="email"
             placeholder="amaya@example.com"
             {...register("email")}
-            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
           />
           {errors.email && (
             <p className="mt-1.5 text-xs text-terracotta">{errors.email.message}</p>
@@ -141,7 +141,7 @@ export default function ContactForm({
             type="tel"
             placeholder="077 XXX XXXX"
             {...register("phone")}
-            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
           />
         </div>
 
@@ -155,7 +155,7 @@ export default function ContactForm({
           <select
             id="enquiry-topic"
             {...register("topic")}
-            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown focus:border-primary focus:outline-none"
+            className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown focus:border-primary focus:outline-none"
           >
             <option value="General Enquiry">General Enquiry</option>
             <option value="Space Booking">Space Booking / Group Table</option>
@@ -178,7 +178,7 @@ export default function ContactForm({
               id="enquiry-date"
               type="date"
               {...register("event_date")}
-              className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown focus:border-primary focus:outline-none"
+              className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown focus:border-primary focus:outline-none"
             />
           </div>
           <div>
@@ -193,7 +193,7 @@ export default function ContactForm({
               type="text"
               placeholder="e.g. 12–15 people"
               {...register("guest_count")}
-              className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
+              className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
             />
           </div>
         </div>
@@ -211,14 +211,14 @@ export default function ContactForm({
           rows={4}
           placeholder="Tell us about your visit, gathering, or question..."
           {...register("message")}
-          className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none resize-y"
+          className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none resize-y"
         />
         {errors.message && (
           <p className="mt-1.5 text-xs text-terracotta">{errors.message.message}</p>
         )}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-4 pt-1">
         <p className="font-sans text-xs text-brown/65">
           Need an immediate reply? Message us on{" "}
           <a
@@ -231,7 +231,7 @@ export default function ContactForm({
           </a>
           .
         </p>
-        <Button type="submit" variant="primary" size="lg" disabled={isSubmitting}>
+        <Button type="submit" variant="primary" size="lg" disabled={isSubmitting} className="w-full sm:w-auto">
           {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
           {isSubmitting ? "Sending..." : "Send Enquiry"}
         </Button>

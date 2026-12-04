@@ -71,7 +71,7 @@ export default async function EventDetailPage({ params }) {
                 )}
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-brown">
+              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-brown">
                 {event.title}
               </h1>
             </div>
@@ -122,7 +122,7 @@ export default async function EventDetailPage({ params }) {
                   href={event.registration_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-sans text-sm font-medium text-cream hover:bg-primary-hover transition-colors"
+                  className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-sans text-sm font-medium text-cream hover:bg-primary-hover transition-colors"
                 >
                   <Users className="h-4 w-4" />
                   Register for this Event
@@ -163,7 +163,7 @@ export default async function EventDetailPage({ params }) {
 
           {!isPastEvent && (
             <div className="lg:col-span-5">
-              <div className="sticky top-28 rounded-3xl bg-surface border border-brown/12 p-7 shadow-[var(--shadow-soft)]">
+              <div className="sticky top-28 rounded-3xl bg-surface border border-brown/12 p-5 sm:p-7 shadow-[var(--shadow-soft)]">
                 <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
                   Event Enquiry
                 </p>

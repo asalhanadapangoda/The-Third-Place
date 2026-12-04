@@ -20,12 +20,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overflow-x: clip;
     background-color: var(--color-cream);
     color: var(--color-brown);
     font-family: var(--font-sans);
   }
 
   body {
+    overflow-x: clip;
     background-color: var(--color-cream);
     color: var(--color-brown);
     font-family: var(--font-sans);
@@ -61,4 +63,13 @@
 .bg-warm-grain {
   background-image: radial-gradient(rgba(58, 42, 20, 0.045) 1px, transparent 0);
   background-size: 22px 22px;
+}
+
+/* Hide scrollbars on swipeable mobile tab strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }

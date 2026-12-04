@@ -62,9 +62,9 @@ const PILLARS = [
 
 export default function BrandIntroSection({ page }) {
   return (
-    <section className="py-20 lg:py-28 bg-surface border-b border-brown/12">
+    <section className="py-14 sm:py-20 lg:py-28 bg-surface border-b border-brown/12">
       <Container>
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end mb-14">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-end mb-10 sm:mb-14">
           <FadeIn className="lg:col-span-7">
             <SectionHeading
               eyebrow="The Third Place Concept"

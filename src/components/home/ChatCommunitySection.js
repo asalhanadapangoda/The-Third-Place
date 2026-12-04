@@ -39,7 +39,7 @@ export default function ChatCommunitySection({ page }) {
   );
 
   return (
-    <section className="py-20 lg:py-28 bg-primary text-cream relative overflow-hidden">
+    <section className="py-14 sm:py-20 lg:py-28 bg-primary text-cream relative overflow-hidden">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-10 h-72 w-72 rounded-full border border-cream/10"
@@ -79,11 +79,11 @@ export default function ChatCommunitySection({ page }) {
               })}
             </div>
 
-            <div className="pt-1 flex flex-wrap gap-3">
-              <Button href="/events" variant="terracotta">
+            <div className="pt-1 flex flex-col sm:flex-row sm:flex-wrap gap-3">
+              <Button href="/events" variant="terracotta" className="w-full sm:w-auto">
                 Join an Event
               </Button>
-              <Button href="/space" variant="outlineLight">
+              <Button href="/space" variant="outlineLight" className="w-full sm:w-auto">
                 Book Community Space
               </Button>
             </div>

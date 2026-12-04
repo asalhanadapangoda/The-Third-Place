@@ -376,7 +376,7 @@ function BeverageCompositionCard({ item }) {
       transition={{ duration: 0.28, ease: "easeOut" }}
       className="overflow-hidden"
     >
-      <div className="mt-2.5 mb-2 rounded-2xl bg-brown/45 border border-cream/20 p-4 sm:p-5 shadow-inner">
+      <div className="mt-2.5 mb-2 rounded-2xl bg-brown/45 border border-cream/20 p-3.5 sm:p-5 shadow-inner">
         <div className="flex flex-col sm:flex-row items-center gap-5">
           {/* Illustrated Animated Barista Cup / Glass */}
           <div className="relative flex flex-col items-center shrink-0">
@@ -512,7 +512,7 @@ function BeverageCompositionCard({ item }) {
                 return (
                   <div
                     key={layer.type}
-                    className="inline-flex items-center gap-2 rounded-xl bg-cream/10 border border-cream/15 px-3 py-1.5"
+                    className="inline-flex items-center gap-2 rounded-xl bg-cream/10 border border-cream/15 px-2.5 py-1.5 sm:px-3"
                   >
                     <span
                       className="h-3 w-3 rounded-full shrink-0 border border-white/40 shadow-xs"
@@ -555,15 +555,15 @@ function MenuRow({ item, isSelected, onToggle }) {
               }
             : undefined
         }
-        className={`group flex items-baseline gap-3 rounded-xl px-2 py-1 -mx-2 transition-colors ${
+        className={`group flex items-start sm:items-baseline justify-between gap-2 sm:gap-3 rounded-xl px-2 py-1.5 sm:py-1 -mx-2 transition-colors ${
           hasComposition
             ? "cursor-pointer hover:bg-cream/10"
             : ""
         } ${isSelected ? "bg-cream/12" : ""}`}
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
           <span
-            className={`font-sans text-base sm:text-[17px] transition-colors ${
+            className={`font-sans text-[15px] sm:text-[17px] transition-colors ${
               item.isAddon
                 ? "italic text-cream/80 font-normal"
                 : isSelected
@@ -601,11 +601,11 @@ function MenuRow({ item, isSelected, onToggle }) {
         {/* Dotted Leader Line */}
         <span
           aria-hidden="true"
-          className="flex-1 border-b border-dotted border-cream/25 group-hover:border-cream/50 transition-colors translate-y-[-4px]"
+          className="hidden sm:block flex-1 min-w-4 border-b border-dotted border-cream/25 group-hover:border-cream/50 transition-colors translate-y-[-4px]"
         />
 
         {/* Price */}
-        <span className="font-sans text-base sm:text-[17px] font-semibold tabular-nums text-cream shrink-0">
+        <span className="font-sans text-[15px] sm:text-[17px] font-semibold tabular-nums text-cream shrink-0 pt-0.5 sm:pt-0">
           <span className="text-xs font-normal text-cream/65 mr-1">LKR</span>
           {item.price.toLocaleString("en-LK")}
         </span>
@@ -682,14 +682,14 @@ export default function MenuCatalog() {
         <div
           role="tablist"
           aria-label="Menu Categories"
-          className="flex flex-wrap gap-2"
+          className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap"
         >
           <button
             type="button"
             role="tab"
             aria-selected={selectedCategory === "all"}
             onClick={() => setSelectedCategory("all")}
-            className={`rounded-full px-4 py-2 font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+            className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer ${
               selectedCategory === "all"
                 ? "bg-primary text-cream shadow-sm"
                 : "bg-surface text-brown/80 border border-brown/15 hover:border-primary/40 hover:text-primary"
@@ -707,7 +707,7 @@ export default function MenuCatalog() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSelectedCategory(sec.id)}
-                className={`inline-flex items-center gap-2 rounded-full px-4 py-2 font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer ${
+                className={`shrink-0 whitespace-nowrap inline-flex items-center gap-2 rounded-full px-4 py-2 font-sans text-xs sm:text-sm font-medium transition-all cursor-pointer ${
                   active
                     ? "bg-primary text-cream shadow-sm"
                     : "bg-surface text-brown/80 border border-brown/15 hover:border-primary/40 hover:text-primary"
@@ -728,15 +728,15 @@ export default function MenuCatalog() {
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Find a drink or bake..."
             aria-label="Search menu items"
-            className="w-full rounded-full border border-brown/20 bg-surface pl-10 pr-4 py-2.5 font-sans text-sm text-brown placeholder:text-brown/45 focus:border-primary focus:outline-none"
+            className="w-full rounded-full border border-brown/20 bg-surface pl-10 pr-4 py-2.5 font-sans text-base sm:text-sm text-brown placeholder:text-brown/45 focus:border-primary focus:outline-none"
           />
         </div>
       </div>
 
       {/* Editorial Café Menu Board */}
-      <div className="relative overflow-hidden rounded-[2.25rem] border border-brown/15 shadow-[var(--shadow-elevated)] bg-primary text-cream">
+      <div className="relative overflow-hidden rounded-3xl sm:rounded-[2.25rem] border border-brown/15 shadow-[var(--shadow-elevated)] bg-primary text-cream">
         {/* Top Cream Brand Header Strip */}
-        <div className="bg-surface border-b border-brown/12 px-6 py-8 sm:px-12 sm:py-10 text-center flex flex-col items-center">
+        <div className="bg-surface border-b border-brown/12 px-4 py-6 sm:px-12 sm:py-10 text-center flex flex-col items-center">
           <Image
             src="/logo/the-third-place-logo.png"
             alt="The Third Place emblem"
@@ -764,7 +764,7 @@ export default function MenuCatalog() {
         />
 
         {/* Menu Board Body */}
-        <div className="relative z-10 px-6 py-10 sm:px-12 sm:py-14 lg:px-16">
+        <div className="relative z-10 px-3.5 py-8 sm:px-12 sm:py-14 lg:px-16">
           {/* "Menu" Script/Display Title + Interactive Hint */}
           <div className="text-center mb-10">
             <h2 className="font-display text-5xl sm:text-6xl font-bold tracking-wide text-cream">
@@ -800,7 +800,7 @@ export default function MenuCatalog() {
                 return (
                   <section
                     key={section.id}
-                    className="rounded-2xl bg-brown/15 border border-cream/15 p-6 sm:p-8 backdrop-blur-[2px] flex flex-col justify-between"
+                    className="rounded-2xl bg-brown/15 border border-cream/15 p-4 sm:p-8 backdrop-blur-[2px] flex flex-col justify-between"
                   >
                     <div>
                       {/* Cream Ribbon Header matching the physical menu */}
@@ -821,7 +821,7 @@ export default function MenuCatalog() {
                           <p className="font-display text-2xl font-semibold text-[#7ED4C6] mb-1">
                             {group.heading}
                           </p>
-                          <ul className="pl-4 sm:pl-6 border-l-2 border-cream/20 divide-y divide-cream/10">
+                          <ul className="pl-3 sm:pl-6 border-l-2 border-cream/20 divide-y divide-cream/10">
                             {group.items.map((item) => (
                               <MenuRow
                                 key={item.name}

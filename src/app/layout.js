@@ -24,6 +24,12 @@ const poppins = Poppins({
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#1E5D54",
+};
+
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {

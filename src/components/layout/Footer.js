@@ -24,8 +24,8 @@ export default function Footer({ settings }) {
 
   return (
     <footer className="bg-primary text-cream mt-auto">
-      <Container className="py-16 lg:py-20">
-        <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-12">
+      <Container className="py-12 sm:py-16 lg:py-20">
+        <div className="grid grid-cols-1 gap-9 sm:gap-12 md:grid-cols-2 lg:grid-cols-12">
           {/* Brand Column */}
           <div className="lg:col-span-4 space-y-5">
             <Link href="/" className="inline-block">
@@ -153,7 +153,7 @@ export default function Footer({ settings }) {
           </div>
         </div>
 
-        <div className="mt-14 pt-8 border-t border-cream/15 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-xs text-cream/65">
+        <div className="mt-10 sm:mt-14 pt-6 sm:pt-8 border-t border-cream/15 flex flex-col sm:flex-row items-center justify-between gap-4 font-sans text-xs text-cream/65 text-center sm:text-left">
           <p>© {new Date().getFullYear()} The Third Place · TRACE Expert City, Colombo 10.</p>
           <div className="flex items-center gap-5">
             <span>Not Home. Not Work. Just Right.</span>

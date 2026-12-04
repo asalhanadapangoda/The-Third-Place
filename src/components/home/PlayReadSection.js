@@ -19,9 +19,9 @@ const READING_LIST = [
 
 export default function PlayReadSection() {
   return (
-    <section className="py-20 lg:py-28 bg-surface border-b border-brown/12">
+    <section className="py-14 sm:py-20 lg:py-28 bg-surface border-b border-brown/12">
       <Container>
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-14">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-10 sm:mb-14">
           <FadeIn>
             <SectionHeading
               eyebrow="Play & Read"
@@ -45,7 +45,7 @@ export default function PlayReadSection() {
                   className="object-cover object-[center_72%]"
                 />
               </div>
-              <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between">
+              <div className="p-5 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-5">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-terracotta/12 text-terracotta">
@@ -85,7 +85,7 @@ export default function PlayReadSection() {
                   className="object-cover"
                 />
               </div>
-              <div className="p-7 sm:p-8 flex-1 flex flex-col justify-between">
+              <div className="p-5 sm:p-8 flex-1 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-3 mb-5">
                     <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary/12 text-primary">
