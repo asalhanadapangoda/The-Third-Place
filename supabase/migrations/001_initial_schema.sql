@@ -155,7 +155,6 @@ create table if not exists public.site_settings (
   phone text not null default '077 220 1989',
   whatsapp_number text not null default '94772201989',
   email text,
-  address text not null default 'TRACE Expert City, Colombo 10, Sri Lanka',
   address text not null default 'The Third Place, Bay X, TRACE Expert City, Colombo 10',
   google_maps_embed_url text not null default 'https://www.google.com/maps?q=6.929687966551038,79.8621363860505&z=17&output=embed',
   opening_hours jsonb not null default '[{"days":"Monday","time":"8:30 AM – 7:30 PM"},{"days":"Tuesday","time":"8:30 AM – 7:30 PM"},{"days":"Wednesday","time":"8:30 AM – 7:30 PM"},{"days":"Thursday","time":"8:30 AM – 7:30 PM"},{"days":"Friday","time":"8:30 AM – 7:30 PM"}]'::jsonb,
@@ -290,7 +289,6 @@ create policy "Admins manage site settings" on public.site_settings
 -- 6. Initial Seed Data (Idempotent)
 -- -----------------------------------------------------------------------------
 insert into public.site_settings (site_name, tagline, phone, whatsapp_number, address)
-select 'The Third Place', 'Not Home. Not Work. Just Right.', '077 220 1989', '94772201989', 'TRACE Expert City, Colombo 10, Sri Lanka'
 select 'The Third Place', 'Not Home. Not Work. Just Right.', '077 220 1989', '94772201989', 'The Third Place, Bay X, TRACE Expert City, Colombo 10'
 where not exists (select 1 from public.site_settings);
 
@@ -315,18 +313,21 @@ insert into public.pages (slug, title, subtitle, body, content) values
     'story',
     'The Philosophy of a Third Place',
     'First place: Home. Second place: Work. Third place: Where community comes alive.',
-    'Sociologist Ray Oldenburg coined the term third place to describe the social anchor outside home and work. At TRACE Expert City in Colombo 10, we built The Third Place as an urban botanical sanctuary where founders, readers, creatives, and friends can pause, sip great coffee, and belong.'
+    'Sociologist Ray Oldenburg coined the term third place to describe the social anchor outside home and work. At TRACE Expert City in Colombo 10, we built The Third Place as an urban botanical sanctuary where founders, readers, creatives, and friends can pause, sip great coffee, and belong.',
+    '{}'::jsonb
   ),
   (
     'space',
     'Designed for Lingering',
     'Warm timber, natural light, quiet reading nooks, and open tables at TRACE Expert City.',
-    'Whether you need a calm desk for morning deep work, a long walnut table for a team brainstorm, or armchairs for an evening board game session, every corner of The Third Place adapts to your rhythm.'
+    'Whether you need a calm desk for morning deep work, a long walnut table for a team brainstorm, or armchairs for an evening board game session, every corner of The Third Place adapts to your rhythm.',
+    '{}'::jsonb
   ),
   (
     'community',
     'Chat, Connect & Collaborate',
     'Real conversations in the heart of Colombo.',
-    'Great cities thrive on spaces where strangers can become collaborators and friends can meet without rushing. From casual coffee catch-ups to community workshops, connection is at the heart of everything we do.'
+    'Great cities thrive on spaces where strangers can become collaborators and friends can meet without rushing. From casual coffee catch-ups to community workshops, connection is at the heart of everything we do.',
+    '{}'::jsonb
   )
 on conflict (slug) do nothing;

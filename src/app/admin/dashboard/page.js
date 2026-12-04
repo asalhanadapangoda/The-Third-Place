@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Coffee, Calendar, Image as ImageIcon, Mail, ArrowRight } from "lucide-react";
+import { Coffee, Calendar, Mail, ArrowRight } from "lucide-react";
 import AdminShell from "@/components/admin/AdminShell";
 import { requireAdmin } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
@@ -13,15 +13,17 @@ export default async function AdminDashboardPage() {
   const supabase = await createClient();
 
   const [
-    { count: menuCount },
+    { count: featuredCount },
     { count: publishedEventsCount },
     { count: upcomingEventsCount },
-    { count: galleryCount },
     { count: newEnquiriesCount },
     { data: recentEnquiries },
     { data: recentEvents },
   ] = await Promise.all([
-    supabase.from("menu_items").select("*", { count: "exact", head: true }),
+    supabase
+      .from("menu_items")
+      .select("*", { count: "exact", head: true })
+      .eq("is_featured", true),
     supabase
       .from("events")
       .select("*", { count: "exact", head: true })
@@ -30,7 +32,6 @@ export default async function AdminDashboardPage() {
       .from("events")
       .select("*", { count: "exact", head: true })
       .eq("status", "published"),
-    supabase.from("gallery").select("*", { count: "exact", head: true }),
     supabase
       .from("enquiries")
       .select("*", { count: "exact", head: true })
@@ -49,9 +50,10 @@ export default async function AdminDashboardPage() {
 
   const stats = [
     {
-      label: "Total Menu Items",
-      value: menuCount ?? 0,
-      href: "/admin/menu",
+      label: "Featured Beverages",
+      value: `${Math.min(featuredCount ?? 0, 6)} / 6`,
+      sub: "Shown on Homepage",
+      href: "/admin/featured",
       icon: Coffee,
     },
     {
@@ -60,12 +62,6 @@ export default async function AdminDashboardPage() {
       sub: `${upcomingEventsCount ?? 0} upcoming`,
       href: "/admin/events",
       icon: Calendar,
-    },
-    {
-      label: "Gallery Photographs",
-      value: galleryCount ?? 0,
-      href: "/admin/gallery",
-      icon: ImageIcon,
     },
     {
       label: "New Enquiries",
@@ -78,7 +74,7 @@ export default async function AdminDashboardPage() {
   return (
     <AdminShell admin={admin} title="Dashboard Overview">
       <div className="space-y-8">
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
           {stats.map((card) => {
             const Icon = card.icon;
             return (

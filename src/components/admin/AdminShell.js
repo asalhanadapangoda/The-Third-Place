@@ -7,10 +7,7 @@ import {
   LayoutDashboard,
   Coffee,
   Calendar,
-  Image as ImageIcon,
-  FileText,
   Mail,
-  Settings,
   LogOut,
   Menu,
   X,
@@ -21,12 +18,9 @@ import { logoutAdmin } from "@/actions/auth";
 
 const ADMIN_NAV = [
   { label: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
-  { label: "Menu", href: "/admin/menu", icon: Coffee },
+  { label: "Featured Beverages", href: "/admin/featured", icon: Coffee },
   { label: "Events", href: "/admin/events", icon: Calendar },
-  { label: "Gallery", href: "/admin/gallery", icon: ImageIcon },
-  { label: "Pages & Home", href: "/admin/content", icon: FileText },
   { label: "Enquiries", href: "/admin/messages", icon: Mail },
-  { label: "Settings", href: "/admin/settings", icon: Settings },
 ];
 
 export default function AdminShell({ admin, title, children }) {
