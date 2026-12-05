@@ -85,27 +85,27 @@ export default function EventHeroCarousel({
       </div>
 
       {/* Bottom-Left Hero Content + Bottom-Right Slide Dots */}
-      <div className="relative z-10 pb-8 pt-20 sm:pb-12 sm:pt-28 lg:pb-14">
+      <div className="relative z-10 pb-16 pt-12 sm:pb-24 sm:pt-16 lg:pb-28">
         <Container>
           <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-3xl space-y-4 sm:space-y-5">
+            <div className="max-w-4xl space-y-5 sm:space-y-6">
               {/* Category Badge Pill */}
               {category && (
                 <div>
-                  <span className="inline-flex items-center rounded-full bg-terracotta px-3.5 py-1 font-sans text-[11px] font-semibold uppercase tracking-[0.16em] text-cream shadow-sm">
+                  <span className="inline-flex items-center rounded-full bg-terracotta px-4 py-1.5 font-sans text-xs sm:text-[13px] font-semibold uppercase tracking-[0.16em] text-cream shadow-sm">
                     {category}
                   </span>
                 </div>
               )}
 
               {/* Large Event Title */}
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-cream drop-shadow-sm">
+              <h1 className="font-display text-4xl sm:text-6xl lg:text-7xl font-semibold leading-[1.04] text-cream drop-shadow-sm">
                 {title}
               </h1>
 
               {/* Italic Subtitle with Vertical Accent Line */}
               {summary && (
-                <p className="border-l-[3px] border-terracotta pl-4 font-sans text-sm sm:text-base lg:text-lg italic leading-relaxed text-cream/90 max-w-2xl">
+                <p className="border-l-[3px] border-terracotta pl-4 sm:pl-5 font-sans text-base sm:text-lg lg:text-xl italic leading-relaxed text-cream/90 max-w-3xl">
                   {summary}
                 </p>
               )}
@@ -113,10 +113,10 @@ export default function EventHeroCarousel({
               {/* Compact Translucent Date + Location Pill Bar */}
               {(formattedDate || location) && (
                 <div className="pt-1">
-                  <div className="inline-flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-brown/80 backdrop-blur-md border border-cream/15 px-4 py-2.5 font-sans text-[11px] sm:text-xs font-medium uppercase tracking-[0.1em] text-cream shadow-lg">
+                  <div className="inline-flex flex-wrap items-center gap-x-4 gap-y-2 rounded-xl bg-brown/80 backdrop-blur-md border border-cream/15 px-5 py-3 font-sans text-xs sm:text-sm font-medium uppercase tracking-[0.1em] text-cream shadow-lg">
                     {formattedDate && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <Calendar className="h-3.5 w-3.5 text-terracotta shrink-0" />
+                      <span className="inline-flex items-center gap-2">
+                        <Calendar className="h-4 w-4 text-terracotta shrink-0" />
                         <span>{formattedDate}</span>
                       </span>
                     )}
@@ -124,8 +124,8 @@ export default function EventHeroCarousel({
                       <span className="hidden sm:inline text-cream/30">|</span>
                     )}
                     {location && (
-                      <span className="inline-flex items-center gap-1.5">
-                        <MapPin className="h-3.5 w-3.5 text-terracotta shrink-0" />
+                      <span className="inline-flex items-center gap-2">
+                        <MapPin className="h-4 w-4 text-terracotta shrink-0" />
                         <span>{location}</span>
                       </span>
                     )}
