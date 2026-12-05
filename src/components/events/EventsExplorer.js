@@ -85,9 +85,9 @@ export default function EventsExplorer({ events = [] }) {
                   <span className="rounded-full bg-primary px-3 py-1 font-sans text-[11px] font-medium text-cream">
                     {event.category}
                   </span>
-                  {event.status === "past" && (
+                  {["past", "completed"].includes(event.status) && (
                     <span className="rounded-full bg-brown/90 px-3 py-1 font-sans text-[11px] font-medium text-cream">
-                      Past
+                      Completed
                     </span>
                   )}
                 </div>
@@ -100,11 +100,13 @@ export default function EventsExplorer({ events = [] }) {
                       <Calendar className="h-3.5 w-3.5" />
                       {formatEventDate(event.event_date)}
                     </span>
-                    <span className="inline-flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5" />
-                      {event.start_time}
-                      {event.end_time ? ` – ${event.end_time}` : ""}
-                    </span>
+                    {event.start_time && (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock className="h-3.5 w-3.5" />
+                        {event.start_time}
+                        {event.end_time ? ` – ${event.end_time}` : ""}
+                      </span>
+                    )}
                   </div>
 
                   <Link href={`/events/${event.slug}`}>

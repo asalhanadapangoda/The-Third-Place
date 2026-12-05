@@ -21,23 +21,21 @@ export async function saveEvent(payload) {
     title: data.title,
     slug: slugify(data.title) + (data.id ? "" : `-${Date.now().toString().slice(-4)}`),
     summary: data.summary || null,
-    description: data.description,
+    description: data.description || data.summary || "",
     category: data.category,
     event_date: data.event_date,
     end_date: data.end_date || null,
-    start_time: data.start_time,
+    start_time: data.start_time || "",
     end_time: data.end_time || null,
     location: data.location,
     poster_url: data.poster_url || null,
     poster_public_id: data.poster_public_id || null,
+    photos: Array.isArray(data.photos) ? data.photos.filter(Boolean).slice(0, 10) : [],
     registration_url: data.registration_url || null,
     capacity_label: data.capacity_label || null,
     status: data.status,
-    is_published:
-      data.status === "published" || data.status === "completed"
-        ? true
-        : data.is_published && data.status !== "draft",
-    is_featured: data.is_featured,
+    is_published: Boolean(data.is_published),
+    is_featured: Boolean(data.is_featured),
   };
 
   let error;
@@ -45,8 +43,18 @@ export async function saveEvent(payload) {
   if (data.id) {
     delete record.slug;
     ({ error } = await supabase.from("events").update(record).eq("id", data.id));
+    if (error && String(error.message || "").toLowerCase().includes("photos")) {
+      const fallbackRecord = { ...record };
+      delete fallbackRecord.photos;
+      ({ error } = await supabase.from("events").update(fallbackRecord).eq("id", data.id));
+    }
   } else {
-    const res = await supabase.from("events").insert(record).select("id").single();
+    let res = await supabase.from("events").insert(record).select("id").single();
+    if (res.error && String(res.error.message || "").toLowerCase().includes("photos")) {
+      const fallbackRecord = { ...record };
+      delete fallbackRecord.photos;
+      res = await supabase.from("events").insert(fallbackRecord).select("id").single();
+    }
     error = res.error;
     resourceId = res.data?.id || null;
   }
@@ -79,7 +87,6 @@ export async function toggleEventPublished(id, isPublished) {
     .from("events")
     .update({
       is_published: Boolean(isPublished),
-      status: isPublished ? "published" : "draft",
     })
     .eq("id", id);
 

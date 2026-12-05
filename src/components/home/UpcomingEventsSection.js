@@ -89,10 +89,12 @@ export default function UpcomingEventsSection({ events = [] }) {
                           <Calendar className="h-3.5 w-3.5" />
                           {formatEventDate(event.event_date)}
                         </span>
-                        <span className="inline-flex items-center gap-1.5">
-                          <Clock className="h-3.5 w-3.5" />
-                          {event.start_time}
-                        </span>
+                        {event.start_time && (
+                          <span className="inline-flex items-center gap-1.5">
+                            <Clock className="h-3.5 w-3.5" />
+                            {event.start_time}
+                          </span>
+                        )}
                       </div>
 
                       <Link href={`/events/${event.slug}`}>

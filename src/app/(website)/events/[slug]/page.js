@@ -1,16 +1,15 @@
-import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Calendar, Clock, ExternalLink, Users } from "lucide-react";
+import { ArrowDown, ExternalLink, Users } from "lucide-react";
 import { format, parseISO } from "date-fns";
 import Container from "@/components/ui/Container";
 import ContactForm from "@/components/forms/ContactForm";
+import EventHeroCarousel from "@/components/events/EventHeroCarousel";
+import EventGallerySection from "@/components/events/EventGallerySection";
 import { getEventBySlug } from "@/lib/utils/data";
-import { getOptimizedImageUrl } from "@/lib/cloudinary/url";
 
-function formatEventDate(dateStr) {
+function formatShortDate(dateStr) {
   try {
-    return format(parseISO(dateStr), "EEEE, MMMM dd, yyyy");
+    return format(parseISO(dateStr), "MMM dd, yyyy");
   } catch {
     return dateStr;
   }
@@ -26,10 +25,15 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const DEFAULT_PAST_EVENT_PHOTOS = [
-  "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=900&q=80",
-  "https://images.unsplash.com/photo-1521017432531-fbd92d768814?auto=format&fit=crop&w=900&q=80",
+const DEFAULT_EVENT_GALLERY = [
+  "/images/gallery-community.jpg",
+  "/images/gallery-events.jpg",
+  "/images/gallery-community-activity.jpg",
+  "/images/gallery-counter-guests.jpg",
+  "/images/gallery-courtyard-night.jpg",
+  "/images/gallery-acoustic-singer.jpg",
+  "/images/gallery-catering-spread.jpg",
+  "/images/gallery-coffee-spread.jpg",
 ];
 
 export default async function EventDetailPage({ params }) {
@@ -41,141 +45,103 @@ export default async function EventDetailPage({ params }) {
   }
 
   const isPastEvent = ["past", "completed"].includes(event.status);
-  const highlightPhotos =
-    Array.isArray(event.photos) && event.photos.length > 0
-      ? event.photos.slice(0, 3)
-      : DEFAULT_PAST_EVENT_PHOTOS;
+  const customPhotos = Array.isArray(event.photos)
+    ? event.photos.filter((url) => typeof url === "string" && url.trim().length > 0)
+    : [];
+
+  const galleryPhotos =
+    customPhotos.length > 0
+      ? customPhotos
+      : isPastEvent
+        ? DEFAULT_EVENT_GALLERY
+        : [];
+
+  // Hero carousel slides: cover poster first, followed by up to 3 gallery photos (deduplicated)
+  const heroSlides = Array.from(
+    new Set([event.poster_url, ...galleryPhotos.slice(0, 3)].filter(Boolean))
+  );
+
+  const dateRangeShort = event.end_date
+    ? `${formatShortDate(event.event_date)} – ${formatShortDate(event.end_date)}`
+    : formatShortDate(event.event_date);
 
   return (
-    <section className="py-14 sm:py-20 bg-cream">
-      <Container>
-        <Link
-          href="/events"
-          className="inline-flex items-center gap-2 font-sans text-sm font-medium text-primary hover:underline mb-8"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to All Events
-        </Link>
+    <div className="bg-cream">
+      {/* 1. Full-Bleed Cinematic Hero Section (for both Completed & Upcoming events) */}
+      <EventHeroCarousel
+        title={event.title}
+        summary={event.summary || event.description}
+        category={event.category}
+        formattedDate={dateRangeShort}
+        location={event.location}
+        slides={heroSlides}
+      />
 
-        <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
-          <div className={isPastEvent ? "lg:col-span-12 space-y-8" : "lg:col-span-7 space-y-8"}>
-            <div className="space-y-4">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="rounded-full bg-primary px-3.5 py-1 font-sans text-xs font-medium text-cream">
-                  {event.category}
-                </span>
-                {event.capacity_label && (
-                  <span className="rounded-full border border-terracotta/30 bg-terracotta/10 px-3.5 py-1 font-sans text-xs font-medium text-terracotta">
-                    {event.capacity_label}
-                  </span>
-                )}
+      {/* 2. Event Gallery, Register CTA, and Event Enquiry Form */}
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream">
+        <Container className="space-y-12 sm:space-y-16">
+          {/* Event Gallery (4-Column Grid + Lightbox) */}
+          {galleryPhotos.length > 0 && (
+            <EventGallerySection photos={galleryPhotos} eventTitle={event.title} />
+          )}
+
+          {/* Register Button */}
+          {!isPastEvent && (
+            <div
+              className={`flex flex-col sm:flex-row items-center justify-between gap-5 rounded-3xl bg-surface border border-brown/12 p-6 sm:p-8 shadow-[var(--shadow-soft)] ${
+                galleryPhotos.length > 0 ? "mt-4" : ""
+              }`}
+            >
+              <div className="text-center sm:text-left">
+                <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
+                  Join This Gathering
+                </p>
+                <h2 className="font-display text-2xl sm:text-3xl font-semibold text-brown mt-1">
+                  Reserve your spot at The Third Place
+                </h2>
               </div>
 
-              <h1 className="font-display text-3xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-brown">
-                {event.title}
-              </h1>
-            </div>
-
-            {event.poster_url && (
-              <div className="relative aspect-[16/10] w-full overflow-hidden rounded-3xl border border-brown/12 bg-surface">
-                <Image
-                  src={getOptimizedImageUrl(event.poster_url, { width: 1200 })}
-                  alt={event.title}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 58vw"
-                  className="object-cover"
-                />
-              </div>
-            )}
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-surface border border-brown/12 p-5 font-sans text-sm">
-              <div className="flex items-start gap-3">
-                <Calendar className="h-4 w-4 text-terracotta shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-brown/60">Date</p>
-                  <p className="font-medium text-brown">{formatEventDate(event.event_date)}</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Clock className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-brown/60">Time</p>
-                  <p className="font-medium text-brown">
-                    {event.start_time}
-                    {event.end_time ? ` – ${event.end_time}` : ""}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4 font-sans text-base leading-relaxed text-brown/80">
-              {event.summary && (
-                <p className="text-lg font-medium text-brown">{event.summary}</p>
-              )}
-              <p className="whitespace-pre-line">{event.description}</p>
-            </div>
-
-            {!isPastEvent && event.registration_url && (
-              <div className="pt-2">
+              {event.registration_url ? (
                 <a
                   href={event.registration_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-sans text-sm font-medium text-cream hover:bg-primary-hover transition-colors"
+                  className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-sans text-sm font-medium text-cream hover:bg-primary-hover transition-colors shadow-[var(--shadow-soft)] shrink-0"
                 >
                   <Users className="h-4 w-4" />
                   Register for this Event
                   <ExternalLink className="h-4 w-4" />
                 </a>
-              </div>
-            )}
-
-            {isPastEvent && (
-              <div className="pt-8 border-t border-brown/12 space-y-6">
-                <div>
-                  <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
-                    Event Moments
-                  </p>
-                  <h2 className="font-display text-3xl sm:text-4xl font-semibold text-brown mt-1">
-                    Highlights from this gathering
-                  </h2>
-                </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-                  {highlightPhotos.map((photoUrl, idx) => (
-                    <div
-                      key={photoUrl + idx}
-                      className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl border border-brown/12 bg-surface shadow-[var(--shadow-soft)]"
-                    >
-                      <Image
-                        src={getOptimizedImageUrl(photoUrl, { width: 800, height: 600 })}
-                        alt={`${event.title} highlight photo ${idx + 1}`}
-                        fill
-                        sizes="(max-width: 640px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-500 hover:scale-105"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {!isPastEvent && (
-            <div className="lg:col-span-5">
-              <div className="sticky top-28 rounded-3xl bg-surface border border-brown/12 p-5 sm:p-7 shadow-[var(--shadow-soft)]">
-                <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
-                  Event Enquiry
-                </p>
-                <h2 className="font-display text-3xl font-semibold text-brown mt-1 mb-5">
-                  Questions about this event?
-                </h2>
-                <ContactForm defaultTopic="Event Registration" />
-              </div>
+              ) : (
+                <a
+                  href="#event-enquiry"
+                  className="inline-flex w-full sm:w-auto justify-center items-center gap-2 rounded-full bg-primary px-7 py-3.5 font-sans text-sm font-medium text-cream hover:bg-primary-hover transition-colors shadow-[var(--shadow-soft)] shrink-0"
+                >
+                  <Users className="h-4 w-4" />
+                  Register for this Event
+                  <ArrowDown className="h-4 w-4" />
+                </a>
+              )}
             </div>
           )}
-        </div>
-      </Container>
-    </section>
+
+          {/* Event Enquiry Form ("Questions about this event?") — Upcoming events only */}
+          {!isPastEvent && (
+            <div
+              id="event-enquiry"
+              className="scroll-mt-24 max-w-3xl mx-auto rounded-3xl bg-surface border border-brown/12 p-5 sm:p-8 shadow-[var(--shadow-soft)]"
+            >
+              <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
+                Event Enquiry
+              </p>
+              <h2 className="font-display text-2xl sm:text-3xl font-semibold text-brown mt-1 mb-6">
+                Questions about this event?
+              </h2>
+              <ContactForm defaultTopic="Event Registration" />
+            </div>
+          )}
+        </Container>
+      </section>
+    </div>
   );
 }

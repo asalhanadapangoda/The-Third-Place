@@ -45,12 +45,12 @@ export const menuCategorySchema = z.object({
 export const eventSchema = z.object({
   id: z.string().uuid().optional().or(z.literal("")),
   title: z.string().trim().min(3, "Event title is required.").max(160),
-  summary: z.string().trim().max(300).optional().or(z.literal("")),
-  description: z.string().trim().min(10, "Please add an event description.").max(4000),
+  summary: z.string().trim().max(400).optional().or(z.literal("")),
+  description: z.string().trim().max(4000).optional().or(z.literal("")),
   category: z.string().trim().min(2).max(60).default("Community"),
-  event_date: z.string().trim().min(8, "Please select a start date."),
+  event_date: z.string().trim().min(8, "Please select an event date."),
   end_date: z.string().trim().optional().or(z.literal("")),
-  start_time: z.string().trim().min(2, "Start time is required.").max(40),
+  start_time: z.string().trim().max(40).optional().or(z.literal("")),
   end_time: z.string().trim().max(40).optional().or(z.literal("")),
   location: z
     .string()
@@ -60,6 +60,11 @@ export const eventSchema = z.object({
     .default("The Third Place, Bay X, TRACE Expert City, Colombo 10"),
   poster_url: z.string().trim().url().optional().or(z.literal("")),
   poster_public_id: z.string().trim().optional().or(z.literal("")),
+  photos: z
+    .array(z.string().trim().min(1))
+    .max(10, "You can upload up to 10 gallery photos.")
+    .optional()
+    .default([]),
   registration_url: z.string().trim().url("Must be a valid URL.").optional().or(z.literal("")),
   capacity_label: z.string().trim().max(60).optional().or(z.literal("")),
   status: z.enum(["draft", "published", "completed", "cancelled"]).default("published"),
