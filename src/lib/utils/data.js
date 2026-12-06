@@ -86,8 +86,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Velvety microfoam folded over a double ristretto of our medium-roast house blend with notes of dark cocoa and roasted almond.",
     price_lkr: 950,
-    image_url:
-      "https://images.unsplash.com/photo-1511920170033-f8396924c348?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-latte-heart.jpg",
     tag: "House Favorite",
     is_available: true,
     is_featured: true,
@@ -101,8 +100,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Hand-poured filter brew highlighting bright floral aromatics and clean stone-fruit clarity.",
     price_lkr: 1150,
-    image_url:
-      "https://images.unsplash.com/photo-1544787219-7f47ccb76574?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-coffee.jpg",
     tag: "Slow Brew",
     is_available: true,
     is_featured: true,
@@ -116,8 +114,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Chilled espresso layered with lightly sweetened condensed milk and silky cold milk over crystal ice.",
     price_lkr: 1250,
-    image_url:
-      "https://images.unsplash.com/photo-1461023058943-07fcbe16d735?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-latte-rosetta.jpg",
     tag: "Bestseller",
     is_available: true,
     is_featured: true,
@@ -131,8 +128,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Steeped slowly overnight for low acidity, smooth chocolate body, and a crisp refreshing finish.",
     price_lkr: 1050,
-    image_url:
-      "https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-coffee-beans.jpg",
     tag: null,
     is_available: true,
     is_featured: false,
@@ -146,8 +142,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "High-grown Ceylon black tea simmered with crushed green cardamom, Ceylon cinnamon, ginger, and creamy milk.",
     price_lkr: 850,
-    image_url:
-      "https://images.unsplash.com/photo-1564890369478-c89ca6d9cde9?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-coffee-spread.jpg",
     tag: "Local Craft",
     is_available: true,
     is_featured: true,
@@ -161,8 +156,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "First-harvest stone-ground matcha hand-whisked to order and poured over chilled milk or oat milk.",
     price_lkr: 1350,
-    image_url:
-      "https://images.unsplash.com/photo-1515823064-d6e0c04616a7?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-barista-steam.jpg",
     tag: "House Favorite",
     is_available: true,
     is_featured: false,
@@ -176,8 +170,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Chilled organic hibiscus infusion topped with fresh local lime, mint leaf, and sparkling soda.",
     price_lkr: 900,
-    image_url:
-      "https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-cup-quote.jpg",
     tag: "Caffeine-Free",
     is_available: true,
     is_featured: false,
@@ -191,8 +184,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Flaky, golden laminated French-butter pastry baked fresh every morning.",
     price_lkr: 850,
-    image_url:
-      "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-food.jpg",
     tag: "Baked Daily",
     is_available: true,
     is_featured: true,
@@ -206,8 +198,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Toasted artisanal sourdough layered with smashed avocado, cherry tomatoes, toasted seeds, and lime.",
     price_lkr: 1650,
-    image_url:
-      "https://images.unsplash.com/photo-1525351484163-7529414344d8?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-cookies.jpg",
     tag: "All-Day",
     is_available: true,
     is_featured: false,
@@ -221,8 +212,7 @@ export const FALLBACK_MENU_ITEMS = [
     description:
       "Our Colombo signature—double espresso kissed with pure Sri Lankan kithul treacle and aromatic cardamom.",
     price_lkr: 1150,
-    image_url:
-      "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=900&q=80",
+    image_url: "/images/gallery-latte-heart.jpg",
     tag: "Colombo Signature",
     is_available: true,
     is_featured: true,

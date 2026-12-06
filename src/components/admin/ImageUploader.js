@@ -136,7 +136,7 @@ export default function ImageUploader({
           />
         </label>
         <span className="font-sans text-[11px] text-brown/60">
-          Folder: <code>the-third-place/{folder}</code> · Max 5MB each (JPG, PNG, WebP, AVIF)
+          Folder: <code>the-third-place/{folder}</code> · Max 10MB each (JPG, PNG, WebP, AVIF)
         </span>
       </div>
 

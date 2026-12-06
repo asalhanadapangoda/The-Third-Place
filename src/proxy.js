@@ -61,10 +61,18 @@ export async function proxy(request) {
   }
 
   if (isAdminLogin && user) {
-    const nextParam = sanitizeRedirectPath(
-      request.nextUrl.searchParams.get("next") || "/admin/dashboard"
-    );
-    return NextResponse.redirect(new URL(nextParam, request.url));
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("role")
+      .eq("id", user.id)
+      .single();
+
+    if (profile && ["admin", "editor"].includes(profile.role)) {
+      const nextParam = sanitizeRedirectPath(
+        request.nextUrl.searchParams.get("next") || "/admin/dashboard"
+      );
+      return NextResponse.redirect(new URL(nextParam, request.url));
+    }
   }
 
   return response;

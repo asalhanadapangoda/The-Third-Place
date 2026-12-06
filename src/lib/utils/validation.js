@@ -1,5 +1,32 @@
 import { z } from "zod";
 
+const isHttpsUrl = (value) => {
+  try {
+    return new URL(value).protocol === "https:";
+  } catch {
+    return false;
+  }
+};
+
+const optionalHttpsUrl = z
+  .string()
+  .trim()
+  .refine((v) => !v || isHttpsUrl(v), "Must be a valid https:// URL.")
+  .optional()
+  .or(z.literal(""));
+
+const optionalImageUrl = z
+  .string()
+  .trim()
+  .refine((v) => !v || isHttpsUrl(v), "Must be a valid https:// image URL.")
+  .optional()
+  .or(z.literal(""));
+
+const requiredImageUrl = z
+  .string()
+  .trim()
+  .refine(isHttpsUrl, "Must be a valid https:// image URL.");
+
 export const enquirySchema = z.object({
   name: z.string().trim().min(2, "Please enter your name.").max(120),
   email: z.string().trim().email("Please enter a valid email address."),
@@ -26,7 +53,7 @@ export const menuItemSchema = z.object({
   name: z.string().trim().min(2, "Product name is required.").max(140),
   description: z.string().trim().max(600).optional().or(z.literal("")),
   price_lkr: z.coerce.number().int().min(0, "Price must be 0 or greater."),
-  image_url: z.string().trim().url().optional().or(z.literal("")),
+  image_url: optionalImageUrl,
   image_public_id: z.string().trim().optional().or(z.literal("")),
   tag: z.string().trim().max(40).optional().or(z.literal("")),
   is_available: z.boolean().default(true),
@@ -58,19 +85,19 @@ export const eventSchema = z.object({
     .min(3)
     .max(200)
     .default("The Third Place, Bay X, TRACE Expert City, Colombo 10"),
-  poster_url: z.string().trim().url().optional().or(z.literal("")),
+  poster_url: optionalImageUrl,
   poster_public_id: z.string().trim().optional().or(z.literal("")),
   hero_photos: z
-    .array(z.string().trim().min(1))
+    .array(requiredImageUrl)
     .max(3, "You can upload up to 3 hero banner photos.")
     .optional()
     .default([]),
   photos: z
-    .array(z.string().trim().min(1))
+    .array(requiredImageUrl)
     .max(10, "You can upload up to 10 gallery photos.")
     .optional()
     .default([]),
-  registration_url: z.string().trim().url("Must be a valid URL.").optional().or(z.literal("")),
+  registration_url: optionalHttpsUrl,
   capacity_label: z.string().trim().max(60).optional().or(z.literal("")),
   status: z.enum(["draft", "published", "completed", "cancelled"]).default("published"),
   is_published: z.boolean().default(true),
@@ -82,7 +109,7 @@ export const gallerySchema = z.object({
   title: z.string().trim().min(2, "Image title is required.").max(140),
   alt_text: z.string().trim().min(4, "Alt text is required for accessibility.").max(240),
   category: z.enum(["Coffee", "Food", "Interior", "Community", "Events", "Lifestyle"]),
-  image_url: z.string().trim().url("Valid image URL is required."),
+  image_url: requiredImageUrl,
   image_public_id: z.string().trim().optional().or(z.literal("")),
   display_order: z.coerce.number().int().default(0),
   is_published: z.boolean().default(true),
@@ -94,7 +121,7 @@ export const pageContentSchema = z.object({
   subtitle: z.string().trim().max(400).optional().or(z.literal("")),
   body: z.string().trim().max(6000).optional().or(z.literal("")),
   promo_banner: z.string().trim().max(180).optional().or(z.literal("")),
-  hero_image_url: z.string().trim().url().optional().or(z.literal("")),
+  hero_image_url: optionalImageUrl,
   hero_image_public_id: z.string().trim().optional().or(z.literal("")),
 });
 
@@ -105,11 +132,11 @@ export const siteSettingsSchema = z.object({
   whatsapp_number: z.string().trim().min(6).max(30),
   email: z.string().trim().email().optional().or(z.literal("")),
   address: z.string().trim().min(5).max(240),
-  google_maps_embed_url: z.string().trim().url().optional().or(z.literal("")),
+  google_maps_embed_url: optionalHttpsUrl,
   opening_hours_json: z.string().optional(),
-  instagram_url: z.string().trim().url().optional().or(z.literal("")),
-  facebook_url: z.string().trim().url().optional().or(z.literal("")),
-  tiktok_url: z.string().trim().url().optional().or(z.literal("")),
+  instagram_url: optionalHttpsUrl,
+  facebook_url: optionalHttpsUrl,
+  tiktok_url: optionalHttpsUrl,
   seo_title: z.string().trim().max(180).optional().or(z.literal("")),
   seo_description: z.string().trim().max(320).optional().or(z.literal("")),
 });

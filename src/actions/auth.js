@@ -106,7 +106,20 @@ export async function requestPasswordReset(email) {
   }
 
   const supabase = await createClient();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  let siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
+  if (!siteUrl && process.env.VERCEL_URL) {
+    siteUrl = `https://${process.env.VERCEL_URL}`;
+  }
+  if (!siteUrl) {
+    const { headers } = await import("next/headers");
+    const h = await headers();
+    const host = h.get("x-forwarded-host") || h.get("host");
+    const proto =
+      h.get("x-forwarded-proto") ||
+      (process.env.NODE_ENV === "production" ? "https" : "http");
+    siteUrl = host ? `${proto}://${host}` : "http://localhost:3000";
+  }
+
   await supabase.auth.resetPasswordForEmail(trimmed, {
     redirectTo: `${siteUrl}/admin/login`,
   });

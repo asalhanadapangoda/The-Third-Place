@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { requirePermission } from "@/lib/supabase/admin";
+import { createServiceRoleClient, requirePermission } from "@/lib/supabase/admin";
 import { enquirySchema } from "@/lib/utils/validation";
 import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
 import { isValidUuid, PERMISSIONS } from "@/lib/security/permissions";
@@ -44,7 +44,8 @@ export async function submitEnquiry(payload) {
   }
 
   try {
-    const supabase = await createClient();
+    // Prefer server-only service role client so direct anon inserts can be revoked in DB
+    const supabase = createServiceRoleClient() || (await createClient());
     const { error } = await supabase.from("enquiries").insert({
       name: parsed.data.name,
       email: parsed.data.email,

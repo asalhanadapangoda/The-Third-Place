@@ -6,7 +6,10 @@ import {
   isCloudinaryConfigured,
   uploadImageBuffer,
 } from "@/lib/cloudinary/config";
-import { validateUploadedImage } from "@/lib/security/fileValidation";
+import {
+  MAX_IMAGE_BYTES,
+  validateUploadedImage,
+} from "@/lib/security/fileValidation";
 import { checkRateLimit, verifySameOrigin } from "@/lib/security/rateLimit";
 import { PERMISSIONS } from "@/lib/security/permissions";
 import { logAuditEvent } from "@/lib/security/audit";
@@ -51,6 +54,13 @@ export async function POST(request) {
 
     if (!file || typeof file === "string") {
       return NextResponse.json({ error: "Image file is required." }, { status: 400 });
+    }
+
+    if (typeof file.size === "number" && file.size > MAX_IMAGE_BYTES) {
+      return NextResponse.json(
+        { error: "File exceeds the 10 MB maximum image size limit." },
+        { status: 413 }
+      );
     }
 
     const arrayBuffer = await file.arrayBuffer();
