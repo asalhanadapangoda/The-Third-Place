@@ -25,17 +25,6 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const DEFAULT_EVENT_GALLERY = [
-  "/images/gallery-community.jpg",
-  "/images/gallery-events.jpg",
-  "/images/gallery-community-activity.jpg",
-  "/images/gallery-counter-guests.jpg",
-  "/images/gallery-courtyard-night.jpg",
-  "/images/gallery-acoustic-singer.jpg",
-  "/images/gallery-catering-spread.jpg",
-  "/images/gallery-coffee-spread.jpg",
-];
-
 export default async function EventDetailPage({ params }) {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
@@ -47,28 +36,23 @@ export default async function EventDetailPage({ params }) {
   const isPastEvent = ["past", "completed"].includes(event.status);
   const customHeroPhotos = Array.isArray(event.hero_photos)
     ? event.hero_photos
-        .filter((url) => typeof url === "string" && url.trim().length > 0)
-        .slice(0, 3)
+      .filter((url) => typeof url === "string" && url.trim().length > 0)
+      .slice(0, 3)
     : [];
 
   const customPhotos = Array.isArray(event.photos)
     ? event.photos.filter((url) => typeof url === "string" && url.trim().length > 0)
     : [];
 
-  const galleryPhotos =
-    customPhotos.length > 0
-      ? customPhotos
-      : isPastEvent
-        ? DEFAULT_EVENT_GALLERY
-        : [];
+  const galleryPhotos = customPhotos;
 
   // Hero carousel slides: up to 3 dedicated hero photos (falls back to poster + gallery photos)
   const heroSlides =
     customHeroPhotos.length > 0
       ? customHeroPhotos
       : Array.from(
-          new Set([event.poster_url, ...galleryPhotos.slice(0, 2)].filter(Boolean))
-        ).slice(0, 3);
+        new Set([event.poster_url, ...galleryPhotos.slice(0, 2)].filter(Boolean))
+      ).slice(0, 3);
 
   const dateRangeShort = event.end_date
     ? `${formatShortDate(event.event_date)} – ${formatShortDate(event.end_date)}`
