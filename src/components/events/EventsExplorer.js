@@ -17,7 +17,7 @@ function formatEventDate(dateStr) {
 }
 
 export default function EventsExplorer({ events = [] }) {
-  const [filter, setFilter] = useState("upcoming");
+  const [filter, setFilter] = useState("all");
 
   const filtered = events.filter((evt) => {
     if (filter === "all") return true;
@@ -30,9 +30,9 @@ export default function EventsExplorer({ events = [] }) {
     <div className="space-y-10">
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 -mx-4 px-4 sm:mx-0 sm:px-0 sm:pb-0 sm:flex-wrap sm:gap-2.5">
         {[
+          { id: "all", label: "All Gatherings" },
           { id: "upcoming", label: "Upcoming Events" },
           { id: "past", label: "Previous Events" },
-          { id: "all", label: "All Gatherings" },
         ].map((tab) => (
           <button
             key={tab.id}

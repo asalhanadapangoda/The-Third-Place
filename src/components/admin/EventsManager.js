@@ -42,24 +42,33 @@ export default function EventsManager({ events = [] }) {
   const photoCount = Array.isArray(form.photos) ? form.photos.length : 0;
   const reachedPhotoLimit = photoCount >= MAX_GALLERY_PHOTOS;
 
-  function addHeroPhoto(url, publicId = "") {
-    const clean = String(url || "").trim();
-    if (!clean) return;
+  function addHeroPhotos(items) {
+    const incoming = (Array.isArray(items) ? items : [items]).filter((it) => it?.url);
+    if (incoming.length === 0) return;
     setForm((prev) => {
       const current = Array.isArray(prev.hero_photos) ? prev.hero_photos : [];
-      if (current.length >= MAX_HERO_PHOTOS) {
-        setStatusMsg(`Maximum ${MAX_HERO_PHOTOS} hero banner photos allowed.`);
-        return prev;
+      const updated = [...current];
+      let firstPublicId = prev.poster_public_id;
+      for (const item of incoming) {
+        const clean = String(item.url).trim();
+        if (!clean || updated.includes(clean)) continue;
+        if (updated.length >= MAX_HERO_PHOTOS) break;
+        if (updated.length === 0 && item.publicId) {
+          firstPublicId = item.publicId;
+        }
+        updated.push(clean);
       }
-      if (current.includes(clean)) return prev;
-      const updated = [...current, clean];
       return {
         ...prev,
         hero_photos: updated,
         poster_url: updated[0] || "",
-        poster_public_id: updated.length === 1 ? publicId : prev.poster_public_id,
+        poster_public_id: firstPublicId,
       };
     });
+  }
+
+  function addHeroPhoto(url, publicId = "") {
+    addHeroPhotos([{ url, publicId }]);
   }
 
   function removeHeroPhoto(index) {
@@ -74,18 +83,26 @@ export default function EventsManager({ events = [] }) {
     });
   }
 
-  function addGalleryPhoto(url) {
-    const clean = String(url || "").trim();
-    if (!clean) return;
+  function addGalleryPhotos(items) {
+    const incoming = (Array.isArray(items) ? items : [items])
+      .map((it) => (typeof it === "string" ? it : it?.url))
+      .map((u) => String(u || "").trim())
+      .filter(Boolean);
+    if (incoming.length === 0) return;
     setForm((prev) => {
       const current = Array.isArray(prev.photos) ? prev.photos : [];
-      if (current.length >= MAX_GALLERY_PHOTOS) {
-        setStatusMsg(`Maximum ${MAX_GALLERY_PHOTOS} gallery photos allowed.`);
-        return prev;
+      const updated = [...current];
+      for (const clean of incoming) {
+        if (updated.includes(clean)) continue;
+        if (updated.length >= MAX_GALLERY_PHOTOS) break;
+        updated.push(clean);
       }
-      if (current.includes(clean)) return prev;
-      return { ...prev, photos: [...current, clean] };
+      return { ...prev, photos: updated };
     });
+  }
+
+  function addGalleryPhoto(url) {
+    addGalleryPhotos([url]);
   }
 
   function removeGalleryPhoto(index) {
@@ -310,9 +327,11 @@ export default function EventsManager({ events = [] }) {
             <>
               <ImageUploader
                 folder="events"
-                label={`Add Hero Banner Photo (${MAX_HERO_PHOTOS - heroCount} remaining)`}
+                multiple
+                maxFiles={MAX_HERO_PHOTOS - heroCount}
+                label={`Add Hero Banner Photos (${MAX_HERO_PHOTOS - heroCount} remaining)`}
                 value=""
-                onUpload={({ url, publicId }) => addHeroPhoto(url, publicId)}
+                onUploadMultiple={(items) => addHeroPhotos(items)}
                 onClear={() => {}}
               />
 
@@ -402,9 +421,11 @@ export default function EventsManager({ events = [] }) {
             <>
               <ImageUploader
                 folder="events"
-                label={`Add Gallery Photo (${MAX_GALLERY_PHOTOS - photoCount} remaining)`}
+                multiple
+                maxFiles={MAX_GALLERY_PHOTOS - photoCount}
+                label={`Bulk Upload Gallery Photos (${MAX_GALLERY_PHOTOS - photoCount} remaining)`}
                 value=""
-                onUpload={({ url }) => addGalleryPhoto(url)}
+                onUploadMultiple={(items) => addGalleryPhotos(items)}
                 onClear={() => {}}
               />
 

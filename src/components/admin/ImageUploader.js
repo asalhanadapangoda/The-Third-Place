@@ -8,33 +8,84 @@ export default function ImageUploader({
   folder = "gallery",
   value = "",
   onUpload,
+  onUploadMultiple,
   onClear,
   label = "Upload Image (Cloudinary)",
+  multiple = false,
+  maxFiles = 1,
 }) {
   const [uploading, setUploading] = useState(false);
+  const [progressText, setProgressText] = useState("");
   const [error, setError] = useState("");
 
+  async function uploadSingleFile(file) {
+    const fd = new FormData();
+    fd.append("file", file);
+    fd.append("folder", folder);
+
+    const res = await fetch("/api/upload", { method: "POST", body: fd });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || `Failed to upload ${file.name}.`);
+    }
+    return { url: data.url, publicId: data.publicId };
+  }
+
   async function handleFileChange(e) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+    const selectedFiles = Array.from(e.target.files || []);
+    if (selectedFiles.length === 0) return;
 
     setError("");
     setUploading(true);
-    try {
-      const fd = new FormData();
-      fd.append("file", file);
-      fd.append("folder", folder);
 
-      const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Upload failed.");
+    try {
+      if (!multiple) {
+        setProgressText("Uploading...");
+        const uploaded = await uploadSingleFile(selectedFiles[0]);
+        onUpload?.(uploaded);
+      } else {
+        const limit = Math.max(1, Number(maxFiles) || 1);
+        const filesToUpload = selectedFiles.slice(0, limit);
+        const skippedCount = selectedFiles.length - filesToUpload.length;
+
+        const uploadedResults = [];
+        const failedNames = [];
+
+        for (let i = 0; i < filesToUpload.length; i += 1) {
+          setProgressText(`Uploading ${i + 1} of ${filesToUpload.length}...`);
+          try {
+            const uploaded = await uploadSingleFile(filesToUpload[i]);
+            uploadedResults.push(uploaded);
+            if (!onUploadMultiple) {
+              onUpload?.(uploaded);
+            }
+          } catch {
+            failedNames.push(filesToUpload[i].name);
+          }
+        }
+
+        if (onUploadMultiple && uploadedResults.length > 0) {
+          onUploadMultiple(uploadedResults);
+        }
+
+        const warnings = [];
+        if (skippedCount > 0) {
+          warnings.push(
+            `Only ${limit} slot${limit === 1 ? "" : "s"} remaining — ${skippedCount} extra file${skippedCount === 1 ? " was" : "s were"} skipped.`
+          );
+        }
+        if (failedNames.length > 0) {
+          warnings.push(`Could not upload: ${failedNames.join(", ")}`);
+        }
+        if (warnings.length > 0) {
+          setError(warnings.join(" "));
+        }
       }
-      onUpload?.({ url: data.url, publicId: data.publicId });
     } catch (err) {
       setError(err.message || "Could not upload image.");
     } finally {
       setUploading(false);
+      setProgressText("");
       e.target.value = "";
     }
   }
@@ -45,7 +96,7 @@ export default function ImageUploader({
         {label}
       </label>
 
-      {value ? (
+      {!multiple && value ? (
         <div className="relative aspect-[16/9] w-full max-w-sm overflow-hidden rounded-xl border border-brown/15 bg-cream">
           <Image src={value} alt="Uploaded preview" fill className="object-cover" />
           {onClear && (
@@ -68,9 +119,16 @@ export default function ImageUploader({
           ) : (
             <Upload className="h-3.5 w-3.5" />
           )}
-          {uploading ? "Uploading..." : value ? "Replace Image" : "Choose Image"}
+          {uploading
+            ? progressText || "Uploading..."
+            : multiple
+              ? `Choose Photos (up to ${maxFiles})`
+              : value
+                ? "Replace Image"
+                : "Choose Image"}
           <input
             type="file"
+            multiple={multiple}
             accept="image/jpeg,image/png,image/webp,image/avif"
             onChange={handleFileChange}
             disabled={uploading}
@@ -78,7 +136,7 @@ export default function ImageUploader({
           />
         </label>
         <span className="font-sans text-[11px] text-brown/60">
-          Folder: <code>the-third-place/{folder}</code> · Max 5MB (JPG, PNG, WebP, AVIF)
+          Folder: <code>the-third-place/{folder}</code> · Max 5MB each (JPG, PNG, WebP, AVIF)
         </span>
       </div>
 
