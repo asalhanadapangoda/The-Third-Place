@@ -45,6 +45,12 @@ export default async function EventDetailPage({ params }) {
   }
 
   const isPastEvent = ["past", "completed"].includes(event.status);
+  const customHeroPhotos = Array.isArray(event.hero_photos)
+    ? event.hero_photos
+        .filter((url) => typeof url === "string" && url.trim().length > 0)
+        .slice(0, 3)
+    : [];
+
   const customPhotos = Array.isArray(event.photos)
     ? event.photos.filter((url) => typeof url === "string" && url.trim().length > 0)
     : [];
@@ -56,10 +62,13 @@ export default async function EventDetailPage({ params }) {
         ? DEFAULT_EVENT_GALLERY
         : [];
 
-  // Hero carousel slides: cover poster first, followed by up to 3 gallery photos (deduplicated)
-  const heroSlides = Array.from(
-    new Set([event.poster_url, ...galleryPhotos.slice(0, 3)].filter(Boolean))
-  );
+  // Hero carousel slides: up to 3 dedicated hero photos (falls back to poster + gallery photos)
+  const heroSlides =
+    customHeroPhotos.length > 0
+      ? customHeroPhotos
+      : Array.from(
+          new Set([event.poster_url, ...galleryPhotos.slice(0, 2)].filter(Boolean))
+        ).slice(0, 3);
 
   const dateRangeShort = event.end_date
     ? `${formatShortDate(event.event_date)} – ${formatShortDate(event.end_date)}`
@@ -88,9 +97,8 @@ export default async function EventDetailPage({ params }) {
           {/* Register Button */}
           {!isPastEvent && (
             <div
-              className={`flex flex-col sm:flex-row items-center justify-between gap-5 rounded-3xl bg-surface border border-brown/12 p-6 sm:p-8 shadow-[var(--shadow-soft)] ${
-                galleryPhotos.length > 0 ? "mt-4" : ""
-              }`}
+              className={`flex flex-col sm:flex-row items-center justify-between gap-5 rounded-3xl bg-surface border border-brown/12 p-6 sm:p-8 shadow-[var(--shadow-soft)] ${galleryPhotos.length > 0 ? "mt-4" : ""
+                }`}
             >
               <div className="text-center sm:text-left">
                 <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">

@@ -17,6 +17,11 @@ export async function saveEvent(payload) {
 
   const data = parsed.data;
   const supabase = await createClient();
+  const heroPhotos = Array.isArray(data.hero_photos)
+    ? data.hero_photos.filter(Boolean).slice(0, 3)
+    : [];
+  const primaryPoster = heroPhotos[0] || data.poster_url || null;
+
   const record = {
     title: data.title,
     slug: slugify(data.title) + (data.id ? "" : `-${Date.now().toString().slice(-4)}`),
@@ -28,8 +33,9 @@ export async function saveEvent(payload) {
     start_time: data.start_time || "",
     end_time: data.end_time || null,
     location: data.location,
-    poster_url: data.poster_url || null,
+    poster_url: primaryPoster,
     poster_public_id: data.poster_public_id || null,
+    hero_photos: heroPhotos,
     photos: Array.isArray(data.photos) ? data.photos.filter(Boolean).slice(0, 10) : [],
     registration_url: data.registration_url || null,
     capacity_label: data.capacity_label || null,
@@ -43,15 +49,25 @@ export async function saveEvent(payload) {
   if (data.id) {
     delete record.slug;
     ({ error } = await supabase.from("events").update(record).eq("id", data.id));
-    if (error && String(error.message || "").toLowerCase().includes("photos")) {
+    if (
+      error &&
+      (String(error.message || "").toLowerCase().includes("photos") ||
+        String(error.message || "").toLowerCase().includes("hero_photos"))
+    ) {
       const fallbackRecord = { ...record };
+      delete fallbackRecord.hero_photos;
       delete fallbackRecord.photos;
       ({ error } = await supabase.from("events").update(fallbackRecord).eq("id", data.id));
     }
   } else {
     let res = await supabase.from("events").insert(record).select("id").single();
-    if (res.error && String(res.error.message || "").toLowerCase().includes("photos")) {
+    if (
+      res.error &&
+      (String(res.error.message || "").toLowerCase().includes("photos") ||
+        String(res.error.message || "").toLowerCase().includes("hero_photos"))
+    ) {
       const fallbackRecord = { ...record };
+      delete fallbackRecord.hero_photos;
       delete fallbackRecord.photos;
       res = await supabase.from("events").insert(fallbackRecord).select("id").single();
     }

@@ -60,6 +60,11 @@ export const eventSchema = z.object({
     .default("The Third Place, Bay X, TRACE Expert City, Colombo 10"),
   poster_url: z.string().trim().url().optional().or(z.literal("")),
   poster_public_id: z.string().trim().optional().or(z.literal("")),
+  hero_photos: z
+    .array(z.string().trim().min(1))
+    .max(3, "You can upload up to 3 hero banner photos.")
+    .optional()
+    .default([]),
   photos: z
     .array(z.string().trim().min(1))
     .max(10, "You can upload up to 10 gallery photos.")

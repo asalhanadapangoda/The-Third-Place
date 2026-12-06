@@ -8,6 +8,7 @@ import Button from "@/components/ui/Button";
 import ImageUploader from "@/components/admin/ImageUploader";
 import { deleteEvent, saveEvent, toggleEventPublished } from "@/actions/events";
 
+const MAX_HERO_PHOTOS = 3;
 const MAX_GALLERY_PHOTOS = 10;
 
 const EMPTY_EVENT = {
@@ -19,6 +20,7 @@ const EMPTY_EVENT = {
   location: "The Third Place, Bay X, TRACE Expert City, Colombo 10",
   poster_url: "",
   poster_public_id: "",
+  hero_photos: [],
   photos: [],
   registration_url: "",
   status: "published",
@@ -29,12 +31,48 @@ const EMPTY_EVENT = {
 export default function EventsManager({ events = [] }) {
   const router = useRouter();
   const [form, setForm] = useState(EMPTY_EVENT);
+  const [heroUrlInput, setHeroUrlInput] = useState("");
   const [galleryUrlInput, setGalleryUrlInput] = useState("");
   const [statusMsg, setStatusMsg] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const heroCount = Array.isArray(form.hero_photos) ? form.hero_photos.length : 0;
+  const reachedHeroLimit = heroCount >= MAX_HERO_PHOTOS;
+
   const photoCount = Array.isArray(form.photos) ? form.photos.length : 0;
   const reachedPhotoLimit = photoCount >= MAX_GALLERY_PHOTOS;
+
+  function addHeroPhoto(url, publicId = "") {
+    const clean = String(url || "").trim();
+    if (!clean) return;
+    setForm((prev) => {
+      const current = Array.isArray(prev.hero_photos) ? prev.hero_photos : [];
+      if (current.length >= MAX_HERO_PHOTOS) {
+        setStatusMsg(`Maximum ${MAX_HERO_PHOTOS} hero banner photos allowed.`);
+        return prev;
+      }
+      if (current.includes(clean)) return prev;
+      const updated = [...current, clean];
+      return {
+        ...prev,
+        hero_photos: updated,
+        poster_url: updated[0] || "",
+        poster_public_id: updated.length === 1 ? publicId : prev.poster_public_id,
+      };
+    });
+  }
+
+  function removeHeroPhoto(index) {
+    setForm((prev) => {
+      const updated = (prev.hero_photos || []).filter((_, i) => i !== index);
+      return {
+        ...prev,
+        hero_photos: updated,
+        poster_url: updated[0] || "",
+        poster_public_id: index === 0 ? "" : prev.poster_public_id,
+      };
+    });
+  }
 
   function addGalleryPhoto(url) {
     const clean = String(url || "").trim();
@@ -61,8 +99,13 @@ export default function EventsManager({ events = [] }) {
     e.preventDefault();
     setSaving(true);
     setStatusMsg("");
+    const heroPhotos = Array.isArray(form.hero_photos)
+      ? form.hero_photos.filter(Boolean).slice(0, MAX_HERO_PHOTOS)
+      : [];
     const res = await saveEvent({
       ...form,
+      hero_photos: heroPhotos,
+      poster_url: heroPhotos[0] || form.poster_url || "",
       description: form.summary || "",
       start_time: "",
       end_time: "",
@@ -74,6 +117,7 @@ export default function EventsManager({ events = [] }) {
     if (res.ok) {
       setStatusMsg(form.id ? "Event updated." : "Event created.");
       setForm(EMPTY_EVENT);
+      setHeroUrlInput("");
       setGalleryUrlInput("");
       router.refresh();
     } else {
@@ -102,6 +146,7 @@ export default function EventsManager({ events = [] }) {
               type="button"
               onClick={() => {
                 setForm(EMPTY_EVENT);
+                setHeroUrlInput("");
                 setGalleryUrlInput("");
               }}
               className="font-sans text-xs text-terracotta underline cursor-pointer"
@@ -235,33 +280,96 @@ export default function EventsManager({ events = [] }) {
           </label>
         </div>
 
-        {/* Event Cover Photo (Hero Banner) */}
-        <div className="space-y-3 pt-1">
-          <ImageUploader
-            folder="events"
-            label="Event Cover Photo (Hero Banner)"
-            value={form.poster_url}
-            onUpload={({ url, publicId }) =>
-              setForm({ ...form, poster_url: url, poster_public_id: publicId })
-            }
-            onClear={() =>
-              setForm({ ...form, poster_url: "", poster_public_id: "" })
-            }
-          />
-          <div>
-            <label className="block font-sans text-xs uppercase tracking-wider text-brown/75 mb-1.5">
-              Or Paste Cover Photo URL (optional)
-            </label>
-            <input
-              type="url"
-              value={form.poster_url}
-              onChange={(e) =>
-                setForm({ ...form, poster_url: e.target.value, poster_public_id: "" })
-              }
-              placeholder="https://..."
-              className="w-full rounded-xl border border-brown/20 bg-cream px-3.5 py-2.5 text-sm"
-            />
+        {/* Event Hero Banner Photos (Max 3) */}
+        <div className="space-y-4 rounded-2xl border border-brown/12 bg-cream/60 p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <p className="font-sans text-xs font-semibold uppercase tracking-wider text-brown">
+                Hero Banner Photos (Slideshow)
+              </p>
+              <p className="font-sans text-xs text-brown/65 mt-0.5">
+                Upload up to {MAX_HERO_PHOTOS} photos for the full-bleed hero banner. Slide 1 is also used as the event card cover.
+              </p>
+            </div>
+            <span
+              className={`rounded-full px-3 py-1 font-sans text-xs font-semibold ${
+                reachedHeroLimit
+                  ? "bg-terracotta/15 text-terracotta"
+                  : "bg-primary/10 text-primary"
+              }`}
+            >
+              {heroCount} / {MAX_HERO_PHOTOS}
+            </span>
           </div>
+
+          {reachedHeroLimit ? (
+            <p className="rounded-xl border border-terracotta/25 bg-terracotta/10 px-3.5 py-2.5 font-sans text-xs text-terracotta">
+              Maximum {MAX_HERO_PHOTOS} hero banner photos reached. Remove one to replace it.
+            </p>
+          ) : (
+            <>
+              <ImageUploader
+                folder="events"
+                label={`Add Hero Banner Photo (${MAX_HERO_PHOTOS - heroCount} remaining)`}
+                value=""
+                onUpload={({ url, publicId }) => addHeroPhoto(url, publicId)}
+                onClear={() => {}}
+              />
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                <input
+                  type="url"
+                  value={heroUrlInput}
+                  onChange={(e) => setHeroUrlInput(e.target.value)}
+                  placeholder="Or paste hero banner photo URL (https://...)"
+                  className="flex-1 rounded-xl border border-brown/20 bg-cream px-3.5 py-2 text-sm"
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (heroUrlInput.trim()) {
+                      addHeroPhoto(heroUrlInput);
+                      setHeroUrlInput("");
+                    }
+                  }}
+                  className="rounded-xl bg-primary px-4 py-2 font-sans text-xs font-medium text-cream hover:bg-primary-hover transition-colors cursor-pointer shrink-0"
+                >
+                  Add URL
+                </button>
+              </div>
+            </>
+          )}
+
+          {heroCount > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+              {form.hero_photos.map((photoUrl, idx) => (
+                <div
+                  key={photoUrl + idx}
+                  className="group relative aspect-[16/10] overflow-hidden rounded-xl border border-brown/15 bg-surface"
+                >
+                  <Image
+                    src={photoUrl}
+                    alt={`Hero banner slide ${idx + 1}`}
+                    fill
+                    unoptimized
+                    sizes="280px"
+                    className="object-cover"
+                  />
+                  <span className="absolute bottom-2 left-2 rounded-full bg-brown/80 px-2.5 py-0.5 font-sans text-[11px] font-medium text-cream">
+                    {idx === 0 ? "Slide 1 (Cover)" : `Slide ${idx + 1}`}
+                  </span>
+                  <button
+                    type="button"
+                    aria-label="Remove hero banner photo"
+                    onClick={() => removeHeroPhoto(idx)}
+                    className="absolute top-1.5 right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-brown/85 text-cream hover:bg-terracotta transition-colors cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Event Gallery Photos (Max 10) */}
@@ -272,7 +380,7 @@ export default function EventsManager({ events = [] }) {
                 Event Gallery Photos
               </p>
               <p className="font-sans text-xs text-brown/65 mt-0.5">
-                Upload up to {MAX_GALLERY_PHOTOS} photos for the Event Gallery grid &amp; hero slideshow.
+                Upload up to {MAX_GALLERY_PHOTOS} photos for the Event Gallery grid below the hero.
               </p>
             </div>
             <span
@@ -380,6 +488,12 @@ export default function EventsManager({ events = [] }) {
             <tbody className="divide-y divide-brown/10">
               {events.map((evt) => {
                 const isCompleted = ["completed", "past"].includes(evt.status);
+                const existingHeroPhotos =
+                  Array.isArray(evt.hero_photos) && evt.hero_photos.length > 0
+                    ? evt.hero_photos.slice(0, MAX_HERO_PHOTOS)
+                    : evt.poster_url
+                      ? [evt.poster_url]
+                      : [];
                 return (
                   <tr key={evt.id}>
                     <td className="px-5 py-3.5">
@@ -397,8 +511,11 @@ export default function EventsManager({ events = [] }) {
                       </div>
                       <p className="text-xs text-brown/60">
                         {evt.category}
+                        {existingHeroPhotos.length > 0
+                          ? ` · ${existingHeroPhotos.length} hero`
+                          : ""}
                         {Array.isArray(evt.photos) && evt.photos.length > 0
-                          ? ` · ${evt.photos.length} gallery photos`
+                          ? ` · ${evt.photos.length} gallery`
                           : ""}
                       </p>
                     </td>
@@ -454,6 +571,7 @@ export default function EventsManager({ events = [] }) {
                               "The Third Place, Bay X, TRACE Expert City, Colombo 10",
                             poster_url: evt.poster_url || "",
                             poster_public_id: evt.poster_public_id || "",
+                            hero_photos: existingHeroPhotos,
                             photos: Array.isArray(evt.photos)
                               ? evt.photos.slice(0, MAX_GALLERY_PHOTOS)
                               : [],
