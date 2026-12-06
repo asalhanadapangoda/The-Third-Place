@@ -17,11 +17,17 @@ function formatEventDate(dateStr) {
 }
 
 export default function UpcomingEventsSection({ events = [] }) {
-  const activeEvents = events.filter((e) =>
+  const featured = events.filter((e) => e.is_featured);
+  const upcomingOnly = events.filter((e) =>
     ["upcoming", "published"].includes(e.status)
   );
-  const featured = activeEvents.filter((e) => e.is_featured);
-  const upcoming = (featured.length > 0 ? featured : activeEvents).slice(0, 3);
+  const displayedEvents = (
+    featured.length > 0
+      ? featured
+      : upcomingOnly.length > 0
+        ? upcomingOnly
+        : events
+  ).slice(0, 3);
 
   return (
     <section className="py-14 sm:py-20 lg:py-28 bg-cream border-b border-brown/12">
@@ -42,7 +48,7 @@ export default function UpcomingEventsSection({ events = [] }) {
           </FadeIn>
         </div>
 
-        {upcoming.length === 0 ? (
+        {displayedEvents.length === 0 ? (
           <div className="rounded-3xl bg-surface border border-brown/12 p-10 text-center">
             <p className="font-display text-3xl text-brown">
               New events are brewing soon.
@@ -58,7 +64,7 @@ export default function UpcomingEventsSection({ events = [] }) {
           </div>
         ) : (
           <StaggerGrid className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-            {upcoming.map((event) => (
+            {displayedEvents.map((event) => (
               <StaggerItem key={event.id}>
                 <article className="group h-full rounded-2xl bg-surface border border-brown/12 overflow-hidden flex flex-col hover:border-primary/40 hover:shadow-[var(--shadow-soft)] transition-all duration-200">
                   <Link
@@ -77,9 +83,16 @@ export default function UpcomingEventsSection({ events = [] }) {
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
                     )}
-                    <span className="absolute top-4 left-4 rounded-full bg-primary px-3 py-1 font-sans text-[11px] font-medium text-cream">
-                      {event.category}
-                    </span>
+                    <div className="absolute top-4 left-4 flex gap-2">
+                      <span className="rounded-full bg-primary px-3 py-1 font-sans text-[11px] font-medium text-cream">
+                        {event.category}
+                      </span>
+                      {["past", "completed"].includes(event.status) && (
+                        <span className="rounded-full bg-brown/90 px-3 py-1 font-sans text-[11px] font-medium text-cream">
+                          Completed
+                        </span>
+                      )}
+                    </div>
                   </Link>
 
                   <div className="p-6 flex-1 flex flex-col justify-between gap-5">
