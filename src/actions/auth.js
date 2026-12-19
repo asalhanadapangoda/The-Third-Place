@@ -13,8 +13,12 @@ import { sanitizeRedirectPath } from "@/lib/security/permissions";
 const RECOVERY_COOKIE_NAME = "ttp_pw_recovery";
 
 function resolveTrustedSiteUrl() {
-  if (process.env.NEXT_PUBLIC_SITE_URL) {
-    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim();
+  const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
+    configured
+  );
+  if (configured && !(process.env.NODE_ENV === "production" && isLocalhost)) {
+    return configured.replace(/\/+$/, "");
   }
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
     return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/+$/, "")}`;
@@ -25,7 +29,7 @@ function resolveTrustedSiteUrl() {
   if (process.env.NODE_ENV !== "production") {
     return "http://localhost:3000";
   }
-  return null;
+  return "https://www.itsyourthirdplace.org.lk";
 }
 
 export async function loginAdmin(formData) {

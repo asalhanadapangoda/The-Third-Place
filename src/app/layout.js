@@ -1,6 +1,7 @@
 import { headers } from "next/headers";
 import { Cormorant_Garamond, Poppins } from "next/font/google";
 import GoogleAnalytics from "@/components/seo/GoogleAnalytics";
+import { SITE_URL } from "@/lib/seo/schema";
 import "./globals.css";
 
 /**
@@ -23,7 +24,7 @@ const poppins = Poppins({
   display: "swap",
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+const siteUrl = SITE_URL;
 
 export const viewport = {
   width: "device-width",

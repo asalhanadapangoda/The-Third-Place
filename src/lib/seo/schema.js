@@ -3,9 +3,23 @@
  * Only verified, visible website data is emitted (no fake reviews, ratings, or claims).
  */
 
-export const SITE_URL = (
-  process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
-).replace(/\/$/, "");
+const DEFAULT_PRODUCTION_URL = "https://www.itsyourthirdplace.org.lk";
+
+function resolveSiteUrl() {
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim();
+  const isLocalhost = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(
+    configured
+  );
+  if (configured && !(process.env.NODE_ENV === "production" && isLocalhost)) {
+    return configured.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/+$/, "")}`;
+  }
+  return DEFAULT_PRODUCTION_URL;
+}
+
+export const SITE_URL = resolveSiteUrl();
 
 export const CAFE_ID = `${SITE_URL}/#cafe`;
 export const WEBSITE_ID = `${SITE_URL}/#website`;
