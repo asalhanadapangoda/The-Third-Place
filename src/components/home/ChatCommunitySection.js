@@ -96,6 +96,7 @@ export default function ChatCommunitySection({ page }) {
                   src={imageUrl}
                   alt="People conversing and collaborating over coffee at The Third Place"
                   fill
+                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />

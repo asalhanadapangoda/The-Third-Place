@@ -87,6 +87,7 @@ export default async function SpacePage() {
                   alt="Warm botanical interior of The Third Place café at TRACE Expert City"
                   fill
                   priority
+                  unoptimized
                   fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
