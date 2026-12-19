@@ -11,7 +11,7 @@ export const CLOUDINARY_FOLDERS = [
   "gallery",
 ];
 
-export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024; // 4 MB (fits within Vercel's 4.5 MB limit)
 
 export function isCloudinaryConfigured() {
   return Boolean(
@@ -88,11 +88,48 @@ export async function uploadImageBuffer(buffer, folder = "gallery") {
   });
 }
 
+const OWNED_PUBLIC_ID_REGEX = /^the-third-place\/[a-z0-9/_-]+$/i;
+
+/**
+ * Safely extracts an owned `the-third-place/...` Cloudinary public_id from a
+ * `res.cloudinary.com` delivery URL, or returns null for external/non-owned URLs.
+ */
+export function extractCloudinaryPublicId(url) {
+  if (!url || typeof url !== "string") return null;
+  try {
+    const parsed = new URL(url);
+    if (parsed.hostname !== "res.cloudinary.com") return null;
+
+    const cloudName = process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME;
+    if (cloudName && !parsed.pathname.startsWith(`/${cloudName}/image/upload/`)) {
+      return null;
+    }
+
+    const idx = parsed.pathname.indexOf("/the-third-place/");
+    if (idx === -1) return null;
+
+    const withExt = parsed.pathname.slice(idx + 1); // "the-third-place/..."
+    const withoutExt = withExt.replace(/\.[a-z0-9]{2,5}$/i, "");
+    if (
+      withoutExt.length > 200 ||
+      withoutExt.includes("..") ||
+      !OWNED_PUBLIC_ID_REGEX.test(withoutExt)
+    ) {
+      return null;
+    }
+
+    return withoutExt;
+  } catch {
+    return null;
+  }
+}
+
 export async function deleteCloudinaryImage(publicId) {
   if (
     !publicId ||
     typeof publicId !== "string" ||
-    !publicId.startsWith("the-third-place/") ||
+    publicId.includes("..") ||
+    !OWNED_PUBLIC_ID_REGEX.test(publicId) ||
     !isCloudinaryConfigured()
   ) {
     return null;

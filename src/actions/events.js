@@ -3,10 +3,14 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/supabase/admin";
-import { deleteCloudinaryImage } from "@/lib/cloudinary/config";
+import {
+  deleteCloudinaryImage,
+  extractCloudinaryPublicId,
+} from "@/lib/cloudinary/config";
 import { eventSchema, slugify } from "@/lib/utils/validation";
 import { isValidUuid, PERMISSIONS } from "@/lib/security/permissions";
 import { logAuditEvent } from "@/lib/security/audit";
+import { logServerError } from "@/lib/security/logger";
 
 export async function saveEvent(payload) {
   const admin = await requirePermission(PERMISSIONS.MANAGE_EVENTS);
@@ -75,7 +79,10 @@ export async function saveEvent(payload) {
     resourceId = res.data?.id || null;
   }
 
-  if (error) return { ok: false, error: "Could not save event." };
+  if (error) {
+    logServerError("events.save", error, { eventId: resourceId });
+    return { ok: false, error: "Could not save event." };
+  }
 
   await logAuditEvent({
     actorId: admin.user.id,
@@ -151,18 +158,59 @@ export async function toggleEventFeatured(id, isFeatured) {
   return { ok: true };
 }
 
-export async function deleteEvent(id, posterPublicId) {
+export async function deleteEvent(id) {
   const admin = await requirePermission(PERMISSIONS.MANAGE_EVENTS);
   if (!isValidUuid(id)) {
     return { ok: false, error: "Invalid event ID." };
   }
 
   const supabase = await createClient();
+  // Look up all owned Cloudinary assets (poster, hero slides, gallery photos) server-side
+  let { data: existing, error: fetchError } = await supabase
+    .from("events")
+    .select("poster_public_id, poster_url, hero_photos, photos")
+    .eq("id", id)
+    .single();
+
+  if (fetchError) {
+    ({ data: existing } = await supabase
+      .from("events")
+      .select("poster_public_id, poster_url")
+      .eq("id", id)
+      .single());
+  }
+
   const { error } = await supabase.from("events").delete().eq("id", id);
 
-  if (error) return { ok: false, error: "Could not delete event." };
-  if (posterPublicId) {
-    await deleteCloudinaryImage(posterPublicId).catch(() => {});
+  if (error) {
+    logServerError("events.delete", error, { eventId: id });
+    return { ok: false, error: "Could not delete event." };
+  }
+
+  const publicIds = new Set();
+  if (existing?.poster_public_id) {
+    publicIds.add(existing.poster_public_id);
+  }
+  if (existing?.poster_url) {
+    const extracted = extractCloudinaryPublicId(existing.poster_url);
+    if (extracted) publicIds.add(extracted);
+  }
+  for (const url of [
+    ...(Array.isArray(existing?.hero_photos) ? existing.hero_photos : []),
+    ...(Array.isArray(existing?.photos) ? existing.photos : []),
+  ]) {
+    const extracted = extractCloudinaryPublicId(url);
+    if (extracted) publicIds.add(extracted);
+  }
+
+  if (publicIds.size > 0) {
+    await Promise.allSettled(
+      Array.from(publicIds).map((pid) =>
+        deleteCloudinaryImage(pid).catch((err) =>
+          logServerError("events.deleteCloudinary", err, { eventId: id, pid })
+        )
+      )
+    );
   }
 
   await logAuditEvent({

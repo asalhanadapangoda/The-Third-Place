@@ -1,5 +1,6 @@
 import { createServiceRoleClient } from "@/lib/supabase/admin";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { logServerError } from "@/lib/security/logger";
 
 const SENSITIVE_KEY_PATTERN =
   /(password|secret|token|authorization|cookie|key|credit|ssn)/i;
@@ -32,14 +33,17 @@ export async function logAuditEvent({
     const client = createServiceRoleClient() || (await createClient());
     if (!client) return;
 
-    await client.from("audit_logs").insert({
+    const { error } = await client.from("audit_logs").insert({
       actor_id: actorId,
       action: String(action).slice(0, 120),
       resource_type: String(resourceType).slice(0, 80),
       resource_id: resourceId ? String(resourceId).slice(0, 120) : null,
       metadata: sanitizeMetadata(metadata),
     });
-  } catch {
-    // Fail safely without leaking internals or breaking user-facing operations
+    if (error) {
+      logServerError("audit.insert", error, { action, resourceType });
+    }
+  } catch (err) {
+    logServerError("audit.unexpected", err, { action, resourceType });
   }
 }

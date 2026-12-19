@@ -1,8 +1,10 @@
+import { logServerError } from "@/lib/security/logger";
+
 /**
- * Lightweight sliding-window rate limiter & request-origin guard for API routes
- * and Server Actions.
- * For multi-region/high-scale Vercel deployments, back `checkRateLimit` with
- * Upstash Redis or Vercel KV.
+ * Distributed-ready sliding-window rate limiter & request-origin guard.
+ * Automatically uses Upstash Redis REST API when UPSTASH_REDIS_REST_URL and
+ * UPSTASH_REDIS_REST_TOKEN are configured, falling back to an in-memory store
+ * for local development.
  */
 const store = new Map();
 const MAX_ENTRIES = 5000;
@@ -16,7 +18,7 @@ function cleanupExpired(now) {
   }
 }
 
-export function checkRateLimit(key, { limit = 10, windowMs = 60_000 } = {}) {
+function checkMemoryRateLimit(key, { limit = 10, windowMs = 60_000 } = {}) {
   const now = Date.now();
   cleanupExpired(now);
 
@@ -42,24 +44,97 @@ export function checkRateLimit(key, { limit = 10, windowMs = 60_000 } = {}) {
   };
 }
 
+async function checkUpstashRateLimit(key, { limit = 10, windowMs = 60_000 } = {}) {
+  const restUrl = process.env.UPSTASH_REDIS_REST_URL?.replace(/\/+$/, "");
+  const restToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!restUrl || !restToken) return null;
+
+  try {
+    const windowSeconds = Math.max(1, Math.ceil(windowMs / 1000));
+    const redisKey = `ttp:rl:${key}`;
+    const res = await fetch(`${restUrl}/pipeline`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${restToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify([
+        ["INCR", redisKey],
+        ["EXPIRE", redisKey, windowSeconds, "NX"],
+        ["TTL", redisKey],
+      ]),
+      cache: "no-store",
+    });
+
+    if (!res.ok) return null;
+    const data = await res.json();
+    const count = Number(data?.[0]?.result ?? 1);
+    const ttl = Number(data?.[2]?.result ?? windowSeconds);
+
+    if (count > limit) {
+      return {
+        allowed: false,
+        remaining: 0,
+        retryAfterSeconds: Math.max(1, ttl > 0 ? ttl : windowSeconds),
+      };
+    }
+
+    return {
+      allowed: true,
+      remaining: Math.max(0, limit - count),
+      retryAfterSeconds: 0,
+    };
+  } catch (err) {
+    logServerError("rateLimit.upstash", err);
+    return null;
+  }
+}
+
+export async function checkRateLimit(key, options = {}) {
+  const distributed = await checkUpstashRateLimit(key, options);
+  if (distributed) return distributed;
+  return checkMemoryRateLimit(key, options);
+}
+
 /**
- * Extracts client IP preferring trusted platform headers on Vercel
- * before falling back to x-forwarded-for.
+ * Extracts client IP safely without trusting spoofable X-Forwarded-For headers
+ * unless running on Vercel or behind an explicitly trusted reverse proxy
+ * (TRUST_PROXY=1).
  */
 export async function getClientIp() {
   try {
     const { headers } = await import("next/headers");
     const h = await headers();
-    const vercelForwarded = h.get("x-vercel-forwarded-for");
-    if (vercelForwarded) return vercelForwarded.split(",")[0].trim();
 
-    const realIp = h.get("x-real-ip");
-    if (realIp) return realIp.trim();
+    // On Vercel, x-vercel-forwarded-for is overwritten at the edge and cannot be spoofed
+    if (process.env.VERCEL === "1") {
+      const vercelForwarded = h.get("x-vercel-forwarded-for");
+      if (vercelForwarded) return vercelForwarded.split(",")[0].trim();
 
-    const forwarded = h.get("x-forwarded-for");
-    if (forwarded) return forwarded.split(",")[0].trim();
+      const realIp = h.get("x-real-ip");
+      if (realIp) return realIp.trim();
+    }
 
-    return "unknown";
+    // Off-Vercel: only trust proxy headers when explicitly configured
+    if (process.env.TRUST_PROXY === "1") {
+      const cfIp = h.get("cf-connecting-ip");
+      if (cfIp) return cfIp.trim();
+
+      const realIp = h.get("x-real-ip");
+      if (realIp) return realIp.trim();
+
+      const forwarded = h.get("x-forwarded-for");
+      if (forwarded) {
+        const hops = forwarded
+          .split(",")
+          .map((ip) => ip.trim())
+          .filter(Boolean);
+        // Rightmost hop is appended by the nearest trusted proxy
+        if (hops.length > 0) return hops[hops.length - 1];
+      }
+    }
+
+    return process.env.NODE_ENV !== "production" ? "127.0.0.1" : "untrusted-proxy";
   } catch {
     return "unknown";
   }

@@ -1,12 +1,32 @@
 "use server";
 
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { loginSchema } from "@/lib/utils/validation";
+import { loginSchema, resetPasswordSchema } from "@/lib/utils/validation";
 import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
 import { logAuditEvent } from "@/lib/security/audit";
+import { logServerError } from "@/lib/security/logger";
 import { sanitizeRedirectPath } from "@/lib/security/permissions";
+
+const RECOVERY_COOKIE_NAME = "ttp_pw_recovery";
+
+function resolveTrustedSiteUrl() {
+  if (process.env.NEXT_PUBLIC_SITE_URL) {
+    return process.env.NEXT_PUBLIC_SITE_URL.replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.replace(/\/+$/, "")}`;
+  }
+  if (process.env.VERCEL_URL) {
+    return `https://${process.env.VERCEL_URL.replace(/\/+$/, "")}`;
+  }
+  if (process.env.NODE_ENV !== "production") {
+    return "http://localhost:3000";
+  }
+  return null;
+}
 
 export async function loginAdmin(formData) {
   if (!isSupabaseConfigured()) {
@@ -25,20 +45,33 @@ export async function loginAdmin(formData) {
   }
 
   const ip = await getClientIp();
-  const rate = checkRateLimit(
+
+  // 1. Per-IP ceiling to block password-spraying across multiple email addresses
+  const ipRate = await checkRateLimit(`login_ip:${ip}`, {
+    limit: 15,
+    windowMs: 15 * 60_000,
+  });
+
+  // 2. Tighter per-IP + email limit to block targeted credential brute-force
+  const accountRate = await checkRateLimit(
     `login:${ip}:${parsed.data.email.toLowerCase()}`,
     { limit: 5, windowMs: 15 * 60_000 }
   );
 
-  if (!rate.allowed) {
+  if (!ipRate.allowed || !accountRate.allowed) {
+    const retryAfter = Math.max(
+      ipRate.retryAfterSeconds,
+      accountRate.retryAfterSeconds
+    );
     await logAuditEvent({
       action: "auth.login_rate_limited",
       resourceType: "auth",
       metadata: { ip },
     });
     return {
-      error: `Too many login attempts. Please try again in ${Math.ceil(
-        rate.retryAfterSeconds / 60
+      error: `Too many login attempts. Please try again in ${Math.max(
+        1,
+        Math.ceil(retryAfter / 60)
       )} minute(s).`,
     };
   }
@@ -92,12 +125,15 @@ export async function requestPasswordReset(email) {
   }
 
   const trimmed = String(email || "").trim();
-  if (!trimmed || !trimmed.includes("@")) {
+  if (!trimmed || !trimmed.includes("@") || trimmed.length > 160) {
     return { ok: false, message: "Enter a valid email address." };
   }
 
   const ip = await getClientIp();
-  const rate = checkRateLimit(`reset:${ip}`, { limit: 3, windowMs: 15 * 60_000 });
+  const rate = await checkRateLimit(`reset:${ip}`, {
+    limit: 3,
+    windowMs: 15 * 60_000,
+  });
   if (!rate.allowed) {
     return {
       ok: false,
@@ -105,24 +141,26 @@ export async function requestPasswordReset(email) {
     };
   }
 
-  const supabase = await createClient();
-  let siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/+$/, "");
-  if (!siteUrl && process.env.VERCEL_URL) {
-    siteUrl = `https://${process.env.VERCEL_URL}`;
-  }
+  // Build redirect URL strictly from trusted environment config (never request Host header)
+  const siteUrl = resolveTrustedSiteUrl();
   if (!siteUrl) {
-    const { headers } = await import("next/headers");
-    const h = await headers();
-    const host = h.get("x-forwarded-host") || h.get("host");
-    const proto =
-      h.get("x-forwarded-proto") ||
-      (process.env.NODE_ENV === "production" ? "https" : "http");
-    siteUrl = host ? `${proto}://${host}` : "http://localhost:3000";
+    logServerError(
+      "auth.resetPasswordForEmail.missingSiteUrl",
+      new Error("NEXT_PUBLIC_SITE_URL is not configured in production.")
+    );
+    return {
+      ok: false,
+      message: "Password recovery is temporarily unavailable. Please contact support.",
+    };
   }
 
-  await supabase.auth.resetPasswordForEmail(trimmed, {
-    redirectTo: `${siteUrl}/admin/login`,
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(trimmed, {
+    redirectTo: `${siteUrl}/auth/callback?next=/admin/reset-password`,
   });
+  if (error) {
+    logServerError("auth.resetPasswordForEmail", error);
+  }
 
   await logAuditEvent({
     action: "auth.password_reset_requested",
@@ -138,7 +176,97 @@ export async function requestPasswordReset(email) {
   };
 }
 
+export async function updateAdminPassword(formData) {
+  if (!isSupabaseConfigured()) {
+    return { error: "Authentication service is not configured." };
+  }
+
+  const parsed = resetPasswordSchema.safeParse(formData);
+  if (!parsed.success) {
+    return {
+      error: parsed.error.issues[0]?.message || "Invalid password format.",
+    };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user || !user.email) {
+    return {
+      error:
+        "Your recovery session has expired. Please request a new password reset link.",
+    };
+  }
+
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("role")
+    .eq("id", user.id)
+    .single();
+
+  if (!profile || !["admin", "editor"].includes(profile.role)) {
+    await supabase.auth.signOut();
+    return { error: "Unauthorized account." };
+  }
+
+  const cookieStore = await cookies();
+  const hasRecoveryToken =
+    cookieStore.get(RECOVERY_COOKIE_NAME)?.value === "1";
+
+  // Require either a fresh recovery exchange cookie OR verification of the current password
+  if (!hasRecoveryToken) {
+    const currentPassword = String(parsed.data.currentPassword || "");
+    if (!currentPassword) {
+      return {
+        error:
+          "Please enter your current password (or open a fresh password recovery email link).",
+      };
+    }
+
+    const { error: verifyError } = await supabase.auth.signInWithPassword({
+      email: user.email,
+      password: currentPassword,
+    });
+
+    if (verifyError) {
+      await logAuditEvent({
+        actorId: user.id,
+        action: "auth.password_change_reauth_failed",
+        resourceType: "auth",
+      });
+      return { error: "Current password is incorrect." };
+    }
+  }
+
+  const { error } = await supabase.auth.updateUser({
+    password: parsed.data.password,
+  });
+
+  if (error) {
+    logServerError("auth.updateAdminPassword", error, { userId: user.id });
+    return { error: "Could not update password. Please try again." };
+  }
+
+  // Consume single-use recovery cookie immediately
+  cookieStore.delete(RECOVERY_COOKIE_NAME);
+
+  await logAuditEvent({
+    actorId: user.id,
+    action: "auth.password_updated",
+    resourceType: "auth",
+    metadata: { viaRecovery: hasRecoveryToken },
+  });
+
+  redirect("/admin/dashboard");
+}
+
 export async function logoutAdmin() {
+  const cookieStore = await cookies();
+  cookieStore.delete(RECOVERY_COOKIE_NAME);
+
   const supabase = await createClient();
   if (supabase) {
     const {

@@ -7,10 +7,11 @@ import { enquirySchema } from "@/lib/utils/validation";
 import { checkRateLimit, getClientIp } from "@/lib/security/rateLimit";
 import { isValidUuid, PERMISSIONS } from "@/lib/security/permissions";
 import { logAuditEvent } from "@/lib/security/audit";
+import { logServerError } from "@/lib/security/logger";
 
 export async function submitEnquiry(payload) {
   const ip = await getClientIp();
-  const rate = checkRateLimit(`enquiry:${ip}`, {
+  const rate = await checkRateLimit(`enquiry:${ip}`, {
     limit: 5,
     windowMs: 10 * 60_000,
   });
@@ -58,6 +59,7 @@ export async function submitEnquiry(payload) {
     });
 
     if (error) {
+      logServerError("enquiries.submit", error, { topic: parsed.data.topic });
       return {
         ok: false,
         error: "Could not submit your enquiry right now. Please try again.",
@@ -70,7 +72,8 @@ export async function submitEnquiry(payload) {
       ok: true,
       message: "Thank you! Your message has been received by The Third Place team.",
     };
-  } catch {
+  } catch (err) {
+    logServerError("enquiries.submit.unexpected", err);
     return {
       ok: false,
       error:

@@ -1,42 +1,4 @@
-const supabaseHost = (() => {
-  try {
-    return process.env.NEXT_PUBLIC_SUPABASE_URL
-      ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).origin
-      : "https://*.supabase.co";
-  } catch {
-    return "https://*.supabase.co";
-  }
-})();
-
-const isDev = process.env.NODE_ENV !== "production";
-const gaEnabled = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
-const gaScript = gaEnabled ? " https://www.googletagmanager.com" : "";
-const gaConnect = gaEnabled
-  ? " https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com"
-  : "";
-const gaImg = gaEnabled
-  ? " https://www.google-analytics.com https://www.googletagmanager.com"
-  : "";
-
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  isDev
-    ? `script-src 'self' 'unsafe-inline' 'unsafe-eval'${gaScript}`
-    : `script-src 'self' 'unsafe-inline'${gaScript}`,
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "font-src 'self' https://fonts.gstatic.com data:",
-  `img-src 'self' data: blob: https://res.cloudinary.com${gaImg}`,
-  `connect-src 'self' ${supabaseHost} https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com${gaConnect}`,
-  "frame-src 'self' https://www.google.com https://maps.google.com",
-  "frame-ancestors 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "object-src 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
-
 const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
   {
     key: "Strict-Transport-Security",
     value: "max-age=63072000; includeSubDomains; preload",
@@ -44,6 +6,8 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
   {
     key: "Permissions-Policy",
     value: "camera=(), microphone=(), geolocation=(), browsing-topics=()",
@@ -69,6 +33,16 @@ const nextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        // Strict lock-down CSP for JSON API routes (page routes receive per-request nonce CSP from src/proxy.js)
+        source: "/api/:path*",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: "default-src 'none'; frame-ancestors 'none'",
+          },
+        ],
       },
       {
         source: "/fonts/:path*",

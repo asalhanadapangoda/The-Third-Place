@@ -7,6 +7,7 @@ import { deleteCloudinaryImage } from "@/lib/cloudinary/config";
 import { menuItemSchema, slugify } from "@/lib/utils/validation";
 import { isValidUuid, PERMISSIONS } from "@/lib/security/permissions";
 import { logAuditEvent } from "@/lib/security/audit";
+import { logServerError } from "@/lib/security/logger";
 
 export async function saveFeaturedBeverage(payload) {
   const admin = await requirePermission(PERMISSIONS.MANAGE_MENU);
@@ -62,6 +63,7 @@ export async function saveFeaturedBeverage(payload) {
   }
 
   if (error) {
+    logServerError("featured.save", error, { resourceId });
     return { ok: false, error: "Could not save featured beverage." };
   }
 
@@ -79,21 +81,31 @@ export async function saveFeaturedBeverage(payload) {
   return { ok: true };
 }
 
-export async function deleteFeaturedBeverage(id, imagePublicId) {
+export async function deleteFeaturedBeverage(id) {
   const admin = await requirePermission(PERMISSIONS.MANAGE_MENU);
   if (!isValidUuid(id)) {
     return { ok: false, error: "Invalid beverage ID." };
   }
 
   const supabase = await createClient();
+  // Look up the owned Cloudinary public_id server-side instead of trusting client input
+  const { data: existing } = await supabase
+    .from("menu_items")
+    .select("image_public_id")
+    .eq("id", id)
+    .single();
+
   const { error } = await supabase.from("menu_items").delete().eq("id", id);
 
   if (error) {
+    logServerError("featured.delete", error, { itemId: id });
     return { ok: false, error: "Could not delete beverage." };
   }
 
-  if (imagePublicId) {
-    await deleteCloudinaryImage(imagePublicId).catch(() => {});
+  if (existing?.image_public_id) {
+    await deleteCloudinaryImage(existing.image_public_id).catch((err) =>
+      logServerError("featured.deleteCloudinary", err, { itemId: id })
+    );
   }
 
   await logAuditEvent({

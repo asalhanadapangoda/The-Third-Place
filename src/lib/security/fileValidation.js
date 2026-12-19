@@ -3,7 +3,7 @@
  * Prevents fake extensions, MIME spoofing, SVG/HTML XSS uploads, and executables.
  */
 
-export const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_IMAGE_BYTES = 4 * 1024 * 1024; // 4 MB (fits within Vercel's 4.5 MB limit)
 
 export const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -104,7 +104,7 @@ export function validateUploadedImage({ buffer, filename = "", mimeType = "" }) 
   if (buffer.length > MAX_IMAGE_BYTES) {
     return {
       valid: false,
-      error: "File exceeds the 10 MB maximum image size limit.",
+      error: "File exceeds the 4 MB maximum image size limit.",
     };
   }
 

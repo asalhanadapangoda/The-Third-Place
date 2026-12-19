@@ -13,8 +13,9 @@ import {
 import { checkRateLimit, verifySameOrigin } from "@/lib/security/rateLimit";
 import { PERMISSIONS } from "@/lib/security/permissions";
 import { logAuditEvent } from "@/lib/security/audit";
+import { logServerError } from "@/lib/security/logger";
 
-const OWNED_PREFIX = "the-third-place/";
+const OWNED_PUBLIC_ID_REGEX = /^the-third-place\/[a-z0-9/_-]+$/i;
 
 export async function POST(request) {
   try {
@@ -27,7 +28,7 @@ export async function POST(request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const rate = checkRateLimit(`upload:${admin.user.id}`, {
+    const rate = await checkRateLimit(`upload:${admin.user.id}`, {
       limit: 25,
       windowMs: 60_000,
     });
@@ -58,7 +59,7 @@ export async function POST(request) {
 
     if (typeof file.size === "number" && file.size > MAX_IMAGE_BYTES) {
       return NextResponse.json(
-        { error: "File exceeds the 10 MB maximum image size limit." },
+        { error: "File exceeds the 4 MB maximum image size limit." },
         { status: 413 }
       );
     }
@@ -88,7 +89,8 @@ export async function POST(request) {
     });
 
     return NextResponse.json(uploaded, { status: 201 });
-  } catch {
+  } catch (err) {
+    logServerError("api.upload.POST", err);
     return NextResponse.json(
       { error: "Image upload failed. Please try again." },
       { status: 500 }
@@ -113,8 +115,9 @@ export async function DELETE(request) {
     if (
       !publicId ||
       typeof publicId !== "string" ||
-      !publicId.startsWith(OWNED_PREFIX) ||
-      publicId.includes("..")
+      publicId.length > 200 ||
+      publicId.includes("..") ||
+      !OWNED_PUBLIC_ID_REGEX.test(publicId)
     ) {
       return NextResponse.json(
         { error: "Invalid or unauthorized image identifier." },
@@ -132,7 +135,8 @@ export async function DELETE(request) {
     });
 
     return NextResponse.json({ deleted: true });
-  } catch {
+  } catch (err) {
+    logServerError("api.upload.DELETE", err);
     return NextResponse.json(
       { error: "Could not delete image." },
       { status: 500 }

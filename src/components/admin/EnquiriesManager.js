@@ -42,7 +42,7 @@ export default function EnquiriesManager({ enquiries = [] }) {
                 </a>
                 {enq.phone && (
                   <a
-                    href={`tel:${enq.phone}`}
+                    href={`tel:${String(enq.phone).replace(/[^+\d]/g, "")}`}
                     className="inline-flex items-center gap-1.5 hover:text-primary"
                   >
                     <Phone className="h-3.5 w-3.5" />

@@ -27,10 +27,21 @@ const requiredImageUrl = z
   .trim()
   .refine(isHttpsUrl, "Must be a valid https:// image URL.");
 
+const PHONE_REGEX = /^[+\d\s().-]{6,25}$/;
+
 export const enquirySchema = z.object({
   name: z.string().trim().min(2, "Please enter your name.").max(120),
   email: z.string().trim().email("Please enter a valid email address."),
-  phone: z.string().trim().max(30).optional().or(z.literal("")),
+  phone: z
+    .string()
+    .trim()
+    .max(25)
+    .refine(
+      (v) => !v || PHONE_REGEX.test(v),
+      "Please enter a valid phone number."
+    )
+    .optional()
+    .or(z.literal("")),
   topic: z.string().trim().min(2).max(80),
   message: z
     .string()
@@ -43,9 +54,30 @@ export const enquirySchema = z.object({
 });
 
 export const loginSchema = z.object({
-  email: z.string().trim().email("Enter a valid admin email."),
-  password: z.string().min(6, "Password must be at least 6 characters."),
+  email: z.string().trim().email("Enter a valid admin email.").max(160),
+  password: z
+    .string()
+    .min(8, "Password must be at least 8 characters.")
+    .max(128, "Password is too long."),
 });
+
+export const resetPasswordSchema = z
+  .object({
+    currentPassword: z.string().max(128).optional().or(z.literal("")),
+    password: z
+      .string()
+      .min(10, "Password must be at least 10 characters.")
+      .max(128, "Password is too long.")
+      .refine(
+        (v) => /[A-Za-z]/.test(v) && /\d/.test(v),
+        "Password must include at least one letter and one number."
+      ),
+    confirmPassword: z.string(),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: "Passwords do not match.",
+    path: ["confirmPassword"],
+  });
 
 export const menuItemSchema = z.object({
   id: z.string().uuid().optional().or(z.literal("")),

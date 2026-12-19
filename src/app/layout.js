@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { Cormorant_Garamond, Poppins } from "next/font/google";
 import GoogleAnalytics from "@/components/seo/GoogleAnalytics";
 import "./globals.css";
@@ -67,7 +68,9 @@ export const metadata = {
     : {}),
 };
 
-export default function RootLayout({ children }) {
+export default async function RootLayout({ children }) {
+  const nonce = (await headers()).get("x-nonce") || undefined;
+
   return (
     <html
       lang="en"
@@ -75,7 +78,7 @@ export default function RootLayout({ children }) {
     >
       <body className="min-h-full flex flex-col bg-cream text-brown font-sans">
         {children}
-        <GoogleAnalytics />
+        <GoogleAnalytics nonce={nonce} />
       </body>
     </html>
   );

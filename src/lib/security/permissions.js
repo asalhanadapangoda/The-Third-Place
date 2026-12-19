@@ -48,15 +48,52 @@ export function isValidUuid(value) {
   return typeof value === "string" && UUID_REGEX.test(value);
 }
 
+const ALLOWED_ADMIN_PATHS = [
+  "/admin/dashboard",
+  "/admin/events",
+  "/admin/featured",
+  "/admin/messages",
+  "/admin/reset-password",
+  "/admin/login",
+];
+
 /**
- * Prevents open-redirect vulnerabilities by allowing only internal relative paths.
+ * Prevents open-redirect vulnerabilities (including control-char / %09 / backslash
+ * bypasses) by normalizing and restricting redirects strictly to known internal
+ * admin paths.
  */
 export function sanitizeRedirectPath(input, fallback = "/admin/dashboard") {
-  if (typeof input !== "string" || !input.startsWith("/")) {
+  if (typeof input !== "string" || input.length === 0 || input.length > 200) {
     return fallback;
   }
-  if (input.startsWith("//") || input.includes("\\") || input.includes("://")) {
+
+  // Reject raw or percent-encoded control chars, whitespace, backslashes, or double slashes
+  if (
+    /[\u0000-\u001f\u007f\s\\@]/.test(input) ||
+    /%(?:0[0-9a-f]|1[0-9a-f]|7f|2f|5c)/i.test(input) ||
+    !input.startsWith("/") ||
+    input.startsWith("//") ||
+    input.includes("://")
+  ) {
     return fallback;
   }
-  return input;
+
+  try {
+    const parsed = new URL(input, "https://internal.thethirdplace.local");
+    if (parsed.origin !== "https://internal.thethirdplace.local") {
+      return fallback;
+    }
+
+    const cleanPath = parsed.pathname.replace(/\/+$/, "") || "/";
+    const isAllowed = ALLOWED_ADMIN_PATHS.some(
+      (allowed) => cleanPath === allowed || cleanPath.startsWith(`${allowed}/`)
+    );
+    if (!isAllowed) {
+      return fallback;
+    }
+
+    return `${cleanPath}${parsed.search}`;
+  } catch {
+    return fallback;
+  }
 }

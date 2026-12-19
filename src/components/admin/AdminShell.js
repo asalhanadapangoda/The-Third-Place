@@ -71,6 +71,7 @@ export default function AdminShell({ admin, title, children }) {
         <Link
           href="/"
           target="_blank"
+          rel="noopener noreferrer"
           className="flex items-center justify-between rounded-xl border border-cream/20 px-3.5 py-2.5 font-sans text-xs font-medium text-cream/90 hover:bg-cream/10 transition-colors"
         >
           View Public Website
