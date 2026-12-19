@@ -158,7 +158,9 @@ export default function ContactForm({
             className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown focus:border-primary focus:outline-none"
           >
             <option value="General Enquiry">General Enquiry</option>
-            <option value="Space Booking">Space Booking / Group Table</option>
+            <option value="Podcast Space Booking">Podcast Space Booking</option>
+            <option value="Meeting Space Booking">Meeting Space Booking</option>
+            <option value="Space Booking">Events Space / Group Booking</option>
             <option value="Event Registration">Event Registration / Question</option>
             <option value="Community Collaboration">Community Collaboration</option>
           </select>

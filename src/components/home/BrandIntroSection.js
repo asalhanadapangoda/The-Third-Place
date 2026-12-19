@@ -60,7 +60,7 @@ const PILLARS = [
   },
 ];
 
-export default function BrandIntroSection({ page }) {
+export default function BrandIntroSection() {
   return (
     <section className="py-14 sm:py-20 lg:py-28 bg-surface border-b border-brown/12">
       <Container>
@@ -69,10 +69,7 @@ export default function BrandIntroSection({ page }) {
             <SectionHeading
               eyebrow="The Third Place Concept"
               title="First place is home. Second is work. This is your third."
-              description={
-                page?.body ||
-                "A welcoming space beyond home and work at TRACE Expert City, Colombo 10—where specialty coffee meets calm focus, playful afternoons, and genuine neighborhood belonging."
-              }
+              description="The Third Place is a community space built to work, create, and connect—crafted for slow specialty coffee, focused coworking, podcast recording, curated books, tabletop games, and meaningful gatherings at TRACE Expert City, Colombo 10."
             />
           </FadeIn>
           <FadeIn delay={0.1} className="lg:col-span-5 lg:flex lg:justify-end">

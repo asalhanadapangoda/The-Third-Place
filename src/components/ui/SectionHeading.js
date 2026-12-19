@@ -5,6 +5,7 @@ export default function SectionHeading({
   align = "left",
   light = false,
   className = "",
+  as: Heading = "h2",
 }) {
   const alignment =
     align === "center" ? "text-center mx-auto items-center" : "text-left items-start";
@@ -20,16 +21,16 @@ export default function SectionHeading({
           {eyebrow}
         </span>
       )}
-      <h2
-        className={`font-display text-3xl sm:text-5xl font-semibold leading-[1.1] ${
+      <Heading
+        className={`font-display text-4xl sm:text-5xl font-semibold leading-[1.1] ${
           light ? "text-cream" : "text-brown"
         }`}
       >
         {title}
-      </h2>
+      </Heading>
       {description && (
         <p
-          className={`font-sans mt-4 text-sm sm:text-lg leading-relaxed ${
+          className={`font-sans mt-4 text-base sm:text-lg leading-relaxed ${
             light ? "text-cream/80" : "text-brown/75"
           }`}
         >

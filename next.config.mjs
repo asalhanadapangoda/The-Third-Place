@@ -9,16 +9,24 @@ const supabaseHost = (() => {
 })();
 
 const isDev = process.env.NODE_ENV !== "production";
+const gaEnabled = Boolean(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID);
+const gaScript = gaEnabled ? " https://www.googletagmanager.com" : "";
+const gaConnect = gaEnabled
+  ? " https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com"
+  : "";
+const gaImg = gaEnabled
+  ? " https://www.google-analytics.com https://www.googletagmanager.com"
+  : "";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
   isDev
-    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
-    : "script-src 'self' 'unsafe-inline'",
+    ? `script-src 'self' 'unsafe-inline' 'unsafe-eval'${gaScript}`
+    : `script-src 'self' 'unsafe-inline'${gaScript}`,
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' https://fonts.gstatic.com data:",
-  "img-src 'self' data: blob: https://res.cloudinary.com",
-  `connect-src 'self' ${supabaseHost} https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com`,
+  `img-src 'self' data: blob: https://res.cloudinary.com${gaImg}`,
+  `connect-src 'self' ${supabaseHost} https://*.supabase.co wss://*.supabase.co https://api.cloudinary.com${gaConnect}`,
   "frame-src 'self' https://www.google.com https://maps.google.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
@@ -45,8 +53,10 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  compress: true,
   images: {
     formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: [
       {
         protocol: "https",
@@ -59,6 +69,24 @@ const nextConfig = {
       {
         source: "/(.*)",
         headers: securityHeaders,
+      },
+      {
+        source: "/fonts/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/(logo|icons)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
       },
     ];
   },

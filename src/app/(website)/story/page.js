@@ -6,7 +6,8 @@ import { getPageContent } from "@/lib/utils/data";
 import { getOptimizedImageUrl } from "@/lib/cloudinary/url";
 
 export const metadata = {
-  title: "Our Story",
+  title: "Our Story: A Third Place in Colombo",
+  alternates: { canonical: "/story" },
   description:
     "Discover the third-place philosophy behind The Third Place at TRACE Expert City, Colombo 10—Not Home. Not Work. Just Right.",
 };
@@ -21,6 +22,7 @@ export default async function StoryPage() {
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-6 space-y-6">
               <SectionHeading
+                as="h1"
                 eyebrow="Our Story"
                 title={story.title}
                 description={story.subtitle}

@@ -2,6 +2,7 @@ import HeroSection from "@/components/home/HeroSection";
 import BrandIntroSection from "@/components/home/BrandIntroSection";
 import SipMenuSection from "@/components/home/SipMenuSection";
 import ChatCommunitySection from "@/components/home/ChatCommunitySection";
+import SpacesShowcaseSection from "@/components/home/SpacesShowcaseSection";
 import PlayReadSection from "@/components/home/PlayReadSection";
 import UpcomingEventsSection from "@/components/home/UpcomingEventsSection";
 import SpaceGallerySection from "@/components/home/SpaceGallerySection";
@@ -31,6 +32,7 @@ export default async function HomePage() {
       <BrandIntroSection page={homePage} />
       <SipMenuSection items={menuData.items} />
       <ChatCommunitySection page={communityPage} />
+      <SpacesShowcaseSection />
       <PlayReadSection />
       <UpcomingEventsSection events={events} />
       <SpaceGallerySection images={galleryImages} />

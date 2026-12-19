@@ -5,6 +5,8 @@ import Container from "@/components/ui/Container";
 import ContactForm from "@/components/forms/ContactForm";
 import EventHeroCarousel from "@/components/events/EventHeroCarousel";
 import EventGallerySection from "@/components/events/EventGallerySection";
+import JsonLd from "@/components/seo/JsonLd";
+import { eventSchema } from "@/lib/seo/schema";
 import { getEventBySlug } from "@/lib/utils/data";
 
 function formatShortDate(dateStr) {
@@ -19,9 +21,22 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const event = await getEventBySlug(slug);
   if (!event) return { title: "Event Not Found" };
+  const desc = (event.summary || event.description || "").slice(0, 155);
   return {
     title: event.title,
-    description: event.summary || event.description,
+    description: desc,
+    alternates: { canonical: `/events/${slug}` },
+    openGraph: {
+      title: event.title,
+      description: desc,
+      type: "article",
+      ...(event.poster_url ? { images: [event.poster_url] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: event.title,
+      ...(event.poster_url ? { images: [event.poster_url] } : {}),
+    },
   };
 }
 
@@ -60,6 +75,7 @@ export default async function EventDetailPage({ params }) {
 
   return (
     <div className="bg-cream">
+      <JsonLd data={eventSchema(event)} />
       {/* 1. Full-Bleed Cinematic Hero Section (for both Completed & Upcoming events) */}
       <EventHeroCarousel
         title={event.title}

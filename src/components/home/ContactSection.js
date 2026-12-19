@@ -4,7 +4,7 @@ import SectionHeading from "@/components/ui/SectionHeading";
 import ContactForm from "@/components/forms/ContactForm";
 import { FadeIn } from "@/components/ui/MotionPrimitives";
 
-export default function ContactSection({ settings }) {
+export default function ContactSection({ settings, asH1 = false }) {
   const phone = settings?.phone || "077 220 1989";
   const whatsapp = settings?.whatsapp_number || "94772201989";
   const address =
@@ -23,6 +23,7 @@ export default function ContactSection({ settings }) {
           {/* Verified Location & Direct Contact */}
           <FadeIn className="lg:col-span-5 space-y-8">
             <SectionHeading
+              as={asH1 ? "h1" : "h2"}
               eyebrow="Location & Contact"
               title="Find us at TRACE Expert City."
               description="Stop by for your morning flat white, reserve a table for your book club, or reach out about hosting a community event."

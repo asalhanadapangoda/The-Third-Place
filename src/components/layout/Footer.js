@@ -7,7 +7,7 @@ const FOOTER_LINKS = [
   { label: "Home", href: "/" },
   { label: "Our Story", href: "/story" },
   { label: "Menu", href: "/menu" },
-  { label: "Events – Join In", href: "/events" },
+  { label: "Events", href: "/events" },
   { label: "Our Space", href: "/space" },
   { label: "Gallery", href: "/gallery" },
   { label: "Contact", href: "/contact" },

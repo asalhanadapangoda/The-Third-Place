@@ -1,11 +1,11 @@
 import { Cormorant_Garamond, Poppins } from "next/font/google";
+import GoogleAnalytics from "@/components/seo/GoogleAnalytics";
 import "./globals.css";
 
 /**
- * Brand Typography:
- * - Arsenica (mapped to Cormorant Garamond until licensed Arsenica .woff2 files
- *   are placed in public/fonts/ and loaded via next/font/local)
- * - Poppins for body, navigation, buttons, and UI labels
+ * Font loading: next/font self-hosts fonts at build time (no render-blocking
+ * request to Google), uses font-display: swap, and preloads only used subsets.
+ * Arsenica is mapped to Cormorant Garamond until licensed .woff2 files exist.
  */
 const arsenica = Cormorant_Garamond({
   subsets: ["latin"],
@@ -17,7 +17,7 @@ const arsenica = Cormorant_Garamond({
 
 const poppins = Poppins({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
   variable: "--font-poppins",
   display: "swap",
 });
@@ -33,24 +33,20 @@ export const viewport = {
 export const metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default:
-      "The Third Place — Coffee Shop & Community Space | TRACE Expert City, Colombo 10",
-    template: "%s | The Third Place Colombo",
+    default: "The Third Place | Coffee Shop & Café in Colombo 10",
+    template: "%s | The Third Place",
   },
   description:
-    "Not Home. Not Work. Just Right. A welcoming specialty coffee shop and community space at TRACE Expert City, Colombo 10, Sri Lanka. Sip, chat, work, play, read, and join in.",
+    "Specialty coffee, community events, board games and books at TRACE Expert City, Colombo 10. Not Home. Not Work. Just Right. Visit The Third Place.",
   keywords: [
-    "Coffee shop Colombo",
-    "Coffee shop Maradana",
-    "Café TRACE Expert City",
-    "Community events Colombo",
-    "Specialty coffee Colombo 10",
-    "Board game cafe Colombo",
+    "coffee shop Colombo",
+    "coffee shop Maradana",
+    "café TRACE Expert City",
+    "community events Colombo",
+    "board game cafe Colombo",
     "The Third Place Colombo",
   ],
-  alternates: {
-    canonical: "/",
-  },
+  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     locale: "en_LK",
@@ -58,46 +54,17 @@ export const metadata = {
     siteName: "The Third Place",
     title: "The Third Place — Not Home. Not Work. Just Right.",
     description:
-      "Specialty coffee and community space at TRACE Expert City, Colombo 10, Sri Lanka.",
+      "Coffee shop and community space at TRACE Expert City, Colombo 10, Sri Lanka.",
   },
   twitter: {
     card: "summary_large_image",
     title: "The Third Place — Not Home. Not Work. Just Right.",
     description:
-      "Specialty coffee and community space at TRACE Expert City, Colombo 10, Sri Lanka.",
+      "Coffee shop and community space at TRACE Expert City, Colombo 10, Sri Lanka.",
   },
-};
-
-const localBusinessJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "CafeOrCoffeeShop",
-  name: "The Third Place",
-  slogan: "Not Home. Not Work. Just Right.",
-  url: siteUrl,
-  telephone: "+94772201989",
-  priceRange: "LKR",
-  servesCuisine: ["Specialty Coffee", "Tea", "Bakery", "Cafe"],
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: "Bay X, TRACE Expert City",
-    addressLocality: "Colombo 10",
-    addressRegion: "Western Province",
-    addressCountry: "LK",
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: 6.929687966551038,
-    longitude: 79.8621363860505,
-  },
-  hasMap: "https://maps.app.goo.gl/Se6Znqf6DW1dRcsX8",
-  openingHoursSpecification: [
-    {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "08:30",
-      closes: "19:30",
-    },
-  ],
+  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
+    : {}),
 };
 
 export default function RootLayout({ children }) {
@@ -107,11 +74,8 @@ export default function RootLayout({ children }) {
       className={`${arsenica.variable} ${poppins.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-cream text-brown font-sans">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
-        />
         {children}
+        <GoogleAnalytics />
       </body>
     </html>
   );

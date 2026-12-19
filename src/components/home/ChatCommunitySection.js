@@ -84,7 +84,7 @@ export default function ChatCommunitySection({ page }) {
                 Join an Event
               </Button>
               <Button href="/space" variant="outlineLight" className="w-full sm:w-auto">
-                Book Community Space
+                Community Space
               </Button>
             </div>
           </div>

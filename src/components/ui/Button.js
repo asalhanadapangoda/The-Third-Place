@@ -33,6 +33,13 @@ export default function Button({
   } ${SIZES[size] || SIZES.md} ${className}`;
 
   if (href) {
+    if (href.startsWith("#")) {
+      return (
+        <a href={href} className={classes} {...props}>
+          {children}
+        </a>
+      );
+    }
     return (
       <Link href={href} className={classes} {...props}>
         {children}
