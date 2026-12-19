@@ -74,9 +74,11 @@ export const metadata = {
     description:
       "Coffee shop and community space at TRACE Expert City, Colombo 10, Sri Lanka.",
   },
-  ...(process.env.NEXT_PUBLIC_GSC_VERIFICATION
-    ? { verification: { google: process.env.NEXT_PUBLIC_GSC_VERIFICATION } }
-    : {}),
+  verification: {
+    google:
+      process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
+      "m_dpWYpYAIE8yqr03Eubrlqk2B7_iy1KhsaZCce2KuA",
+  },
 };
 
 export default async function RootLayout({ children }) {
