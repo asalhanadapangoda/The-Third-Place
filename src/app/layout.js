@@ -88,6 +88,11 @@ export const metadata = {
     google:
       process.env.NEXT_PUBLIC_GSC_VERIFICATION ||
       "m_dpWYpYAIE8yqr03Eubrlqk2B7_iy1KhsaZCce2KuA",
+    other: {
+      "msvalidate.01":
+        process.env.NEXT_PUBLIC_BING_VERIFICATION ||
+        "8077052C63AD1200361AFF5B2F3CA5D3",
+    },
   },
 };
 
