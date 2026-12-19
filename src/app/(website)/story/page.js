@@ -2,21 +2,25 @@ import Image from "next/image";
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
+import JsonLd from "@/components/seo/JsonLd";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { aboutPageSchema } from "@/lib/seo/schema";
 import { getPageContent } from "@/lib/utils/data";
 import { getOptimizedImageUrl } from "@/lib/cloudinary/url";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Our Story: A Third Place in Colombo",
-  alternates: { canonical: "/story" },
   description:
-    "Discover the third-place philosophy behind The Third Place at TRACE Expert City, Colombo 10—Not Home. Not Work. Just Right.",
-};
+    "Discover the third-place philosophy behind The Third Place at Bay X, TRACE Expert City, Colombo 10—Not Home. Not Work. Just Right.",
+  path: "/story",
+});
 
 export default async function StoryPage() {
   const story = await getPageContent("story");
 
   return (
     <>
+      <JsonLd data={aboutPageSchema()} />
       <section className="py-16 sm:py-24 bg-cream border-b border-brown/12">
         <Container>
           <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:items-center">
@@ -53,7 +57,7 @@ export default async function StoryPage() {
                   alt="Specialty coffee preparation at The Third Place Colombo"
                   fill
                   priority
-                  unoptimized
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />

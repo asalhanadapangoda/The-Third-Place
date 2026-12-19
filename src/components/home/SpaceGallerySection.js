@@ -46,7 +46,6 @@ export default function SpaceGallerySection({ images = [] }) {
                     })}
                     alt={img.alt_text || img.title}
                     fill
-                    unoptimized
                     sizes={
                       isWide
                         ? "(max-width: 1024px) 100vw, 66vw"

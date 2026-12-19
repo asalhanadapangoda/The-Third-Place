@@ -2,16 +2,17 @@ import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import MenuCatalog from "@/components/menu/MenuCatalog";
 import JsonLd from "@/components/seo/JsonLd";
+import { buildPageMetadata } from "@/lib/seo/metadata";
 import { menuSchema } from "@/lib/seo/schema";
 import { isSupabaseConfigured } from "@/lib/supabase/server";
 import { getMenuData } from "@/lib/utils/data";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Coffee, Tea & Bakes Menu in Colombo",
   description:
-    "Browse The Third Place menu in LKR: hot and iced coffee, tea, beverages and fresh bakes at TRACE Expert City, Colombo 10.",
-  alternates: { canonical: "/menu" },
-};
+    "Browse The Third Place menu in LKR: specialty hot and iced coffee, Ceylon tea, ceremonial matcha, croissants, and cookies at TRACE Expert City, Colombo 10.",
+  path: "/menu",
+});
 
 export default async function MenuPage() {
   const { categories, items } = await getMenuData();

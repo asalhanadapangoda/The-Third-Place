@@ -53,7 +53,8 @@ test("RBAC enforces strict role-permission boundaries", () => {
 });
 
 test("Open-redirect sanitizer blocks external and protocol-relative URLs", () => {
-  assert.equal(sanitizeRedirectPath("/admin/menu"), "/admin/menu");
+  assert.equal(sanitizeRedirectPath("/admin/featured"), "/admin/featured");
+  assert.equal(sanitizeRedirectPath("/admin/events"), "/admin/events");
   assert.equal(sanitizeRedirectPath("https://evil.com/phish"), "/admin/dashboard");
   assert.equal(sanitizeRedirectPath("//evil.com"), "/admin/dashboard");
   assert.equal(sanitizeRedirectPath("/\\evil.com"), "/admin/dashboard");
@@ -65,11 +66,11 @@ test("UUID validator rejects SQLi and path traversal payloads", () => {
   assert.equal(isValidUuid("../../etc/passwd"), false);
 });
 
-test("Rate limiter enforces request cap and returns retry-after", () => {
+test("Rate limiter enforces request cap and returns retry-after", async () => {
   const key = `test-rate-${Date.now()}`;
-  assert.equal(checkRateLimit(key, { limit: 2, windowMs: 60_000 }).allowed, true);
-  assert.equal(checkRateLimit(key, { limit: 2, windowMs: 60_000 }).allowed, true);
-  const blocked = checkRateLimit(key, { limit: 2, windowMs: 60_000 });
+  assert.equal((await checkRateLimit(key, { limit: 2, windowMs: 60_000 })).allowed, true);
+  assert.equal((await checkRateLimit(key, { limit: 2, windowMs: 60_000 })).allowed, true);
+  const blocked = await checkRateLimit(key, { limit: 2, windowMs: 60_000 });
   assert.equal(blocked.allowed, false);
   assert.ok(blocked.retryAfterSeconds >= 1);
 });

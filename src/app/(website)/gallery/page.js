@@ -1,20 +1,24 @@
 import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import GalleryGrid from "@/components/gallery/GalleryGrid";
+import JsonLd from "@/components/seo/JsonLd";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { imageGallerySchema } from "@/lib/seo/schema";
 import { getGalleryImages } from "@/lib/utils/data";
 
-export const metadata = {
+export const metadata = buildPageMetadata({
   title: "Café Photo Gallery, Colombo 10",
-  alternates: { canonical: "/gallery" },
   description:
     "Browse photographs of specialty coffee, fresh bakes, our botanical interior, community moments, and events at The Third Place, Colombo 10.",
-};
+  path: "/gallery",
+});
 
 export default async function GalleryPage() {
   const images = await getGalleryImages();
 
   return (
     <section className="py-16 sm:py-24 bg-cream">
+      <JsonLd data={imageGallerySchema(images)} />
       <Container>
         <SectionHeading
           as="h1"

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { requirePermission } from "@/lib/supabase/admin";
 import { deleteCloudinaryImage } from "@/lib/cloudinary/config";
@@ -75,7 +75,9 @@ export async function saveFeaturedBeverage(payload) {
     metadata: { name: data.name, price_lkr: data.price_lkr },
   });
 
+  revalidateTag("menu", "max");
   revalidatePath("/");
+  revalidatePath("/menu");
   revalidatePath("/admin/featured");
   revalidatePath("/admin/dashboard");
   return { ok: true };
@@ -115,7 +117,9 @@ export async function deleteFeaturedBeverage(id) {
     resourceId: id,
   });
 
+  revalidateTag("menu", "max");
   revalidatePath("/");
+  revalidatePath("/menu");
   revalidatePath("/admin/featured");
   revalidatePath("/admin/dashboard");
   return { ok: true };

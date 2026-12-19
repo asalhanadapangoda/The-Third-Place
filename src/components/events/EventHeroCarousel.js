@@ -50,7 +50,7 @@ export default function EventHeroCarousel({
                 alt={`${title} banner ${idx + 1}`}
                 fill
                 priority={idx === 0}
-                unoptimized
+                fetchPriority={idx === 0 ? "high" : undefined}
                 sizes="100vw"
                 className="object-cover object-center"
               />

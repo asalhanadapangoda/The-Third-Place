@@ -1,4 +1,10 @@
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { cache } from "react";
+import { unstable_cache } from "next/cache";
+import {
+  createClient,
+  createPublicClient,
+  isSupabaseConfigured,
+} from "@/lib/supabase/server";
 
 /**
  * Verified business defaults & realistic temporary photography placeholders
@@ -308,7 +314,7 @@ export const FALLBACK_GALLERY = [
     alt_text: "Takeaway coffee cup with handwritten note on a wooden table",
     category: "Coffee",
     image_url: "/images/gallery-cup-quote.jpg",
-    display_order: 9,
+    display_order: 11,
   },
   {
     id: "gal-8",
@@ -316,7 +322,7 @@ export const FALLBACK_GALLERY = [
     alt_text: "Freshly baked chocolate chip and double chocolate cookies on a platter",
     category: "Food",
     image_url: "/images/gallery-cookies.jpg",
-    display_order: 10,
+    display_order: 12,
   },
   {
     id: "gal-9",
@@ -324,7 +330,7 @@ export const FALLBACK_GALLERY = [
     alt_text: "The Third Place table card explaining the third place philosophy",
     category: "Lifestyle",
     image_url: "/images/gallery-concept-card.jpg",
-    display_order: 11,
+    display_order: 13,
   },
   {
     id: "gal-10",
@@ -332,7 +338,7 @@ export const FALLBACK_GALLERY = [
     alt_text: "Chess clock and pieces set up for a match at The Third Place",
     category: "Events",
     image_url: "/images/gallery-chess-clock.jpg",
-    display_order: 12,
+    display_order: 14,
   },
   {
     id: "gal-12",
@@ -340,7 +346,7 @@ export const FALLBACK_GALLERY = [
     alt_text: "Specialty lattes, checkered biscuits, and chocolate cake on wooden trays",
     category: "Coffee",
     image_url: "/images/gallery-coffee-spread.jpg",
-    display_order: 12,
+    display_order: 15,
   },
   {
     id: "gal-13",
@@ -464,46 +470,122 @@ export const FALLBACK_GALLERY = [
   },
 ];
 
-export async function getSiteSettings() {
-  if (!isSupabaseConfigured()) return DEFAULT_SITE_SETTINGS;
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase.from("site_settings").select("*").limit(1).single();
-    if (!data) return DEFAULT_SITE_SETTINGS;
-    return {
-      ...DEFAULT_SITE_SETTINGS,
-      ...data,
-      address:
-        !data.address || data.address === "TRACE Expert City, Colombo 10, Sri Lanka"
-          ? DEFAULT_SITE_SETTINGS.address
-          : data.address,
-      opening_hours:
-        Array.isArray(data.opening_hours) && data.opening_hours.length > 0
-          ? data.opening_hours
-          : DEFAULT_SITE_SETTINGS.opening_hours,
-      social_links: data.social_links || {},
-    };
-  } catch {
-    return DEFAULT_SITE_SETTINGS;
-  }
-}
+const getCachedSiteSettings = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) return DEFAULT_SITE_SETTINGS;
+    try {
+      const { data } = await supabase
+        .from("site_settings")
+        .select("*")
+        .limit(1)
+        .single();
+      if (!data) return DEFAULT_SITE_SETTINGS;
+      return {
+        ...DEFAULT_SITE_SETTINGS,
+        ...data,
+        address:
+          !data.address || data.address === "TRACE Expert City, Colombo 10, Sri Lanka"
+            ? DEFAULT_SITE_SETTINGS.address
+            : data.address,
+        opening_hours:
+          Array.isArray(data.opening_hours) && data.opening_hours.length > 0
+            ? data.opening_hours
+            : DEFAULT_SITE_SETTINGS.opening_hours,
+        social_links: data.social_links || {},
+      };
+    } catch {
+      return DEFAULT_SITE_SETTINGS;
+    }
+  },
+  ["public-site-settings"],
+  { revalidate: 300, tags: ["site-settings"] }
+);
 
-export async function getPageContent(slug) {
+export const getSiteSettings = cache(async () => {
+  if (!isSupabaseConfigured()) return DEFAULT_SITE_SETTINGS;
+  return getCachedSiteSettings();
+});
+
+const getCachedPageContent = unstable_cache(
+  async (slug) => {
+    const fallback = FALLBACK_PAGES[slug] || FALLBACK_PAGES.home;
+    const supabase = createPublicClient();
+    if (!supabase) return fallback;
+    try {
+      const { data } = await supabase
+        .from("pages")
+        .select("*")
+        .eq("slug", slug)
+        .eq("is_published", true)
+        .single();
+      return data ? { ...fallback, ...data } : fallback;
+    } catch {
+      return fallback;
+    }
+  },
+  ["public-page-content"],
+  { revalidate: 300, tags: ["pages"] }
+);
+
+export const getPageContent = cache(async (slug) => {
   const fallback = FALLBACK_PAGES[slug] || FALLBACK_PAGES.home;
   if (!isSupabaseConfigured()) return fallback;
-  try {
-    const supabase = await createClient();
-    const { data } = await supabase
-      .from("pages")
-      .select("*")
-      .eq("slug", slug)
-      .eq("is_published", true)
-      .single();
-    return data ? { ...fallback, ...data } : fallback;
-  } catch {
-    return fallback;
-  }
-}
+  return getCachedPageContent(slug);
+});
+
+const getCachedPublicMenuData = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) {
+      return {
+        categories: FALLBACK_MENU_CATEGORIES,
+        items: FALLBACK_MENU_ITEMS,
+      };
+    }
+    try {
+      const [{ data: categories }, { data: items }] = await Promise.all([
+        supabase
+          .from("menu_categories")
+          .select("id, name, slug, description, display_order")
+          .eq("is_active", true)
+          .order("display_order", { ascending: true }),
+        supabase
+          .from("menu_items")
+          .select(
+            "id, category_id, name, slug, description, price_lkr, image_url, tag, is_available, is_featured, display_order, menu_categories(name, slug)"
+          )
+          .eq("is_available", true)
+          .order("display_order", { ascending: true }),
+      ]);
+
+      if (!categories?.length && !items?.length) {
+        return {
+          categories: FALLBACK_MENU_CATEGORIES,
+          items: FALLBACK_MENU_ITEMS,
+        };
+      }
+
+      const normalizedItems = (items || []).map((item) => ({
+        ...item,
+        category_name: item.menu_categories?.name || "Menu",
+        category_slug: item.menu_categories?.slug || "",
+      }));
+
+      return {
+        categories: categories || [],
+        items: normalizedItems,
+      };
+    } catch {
+      return {
+        categories: FALLBACK_MENU_CATEGORIES,
+        items: FALLBACK_MENU_ITEMS,
+      };
+    }
+  },
+  ["public-menu-data"],
+  { revalidate: 120, tags: ["menu"] }
+);
 
 export async function getMenuData({ includeUnavailable = false } = {}) {
   if (!isSupabaseConfigured()) {
@@ -512,6 +594,9 @@ export async function getMenuData({ includeUnavailable = false } = {}) {
       items: FALLBACK_MENU_ITEMS,
     };
   }
+  if (!includeUnavailable) {
+    return getCachedPublicMenuData();
+  }
   try {
     const supabase = await createClient();
     const [{ data: categories }, { data: items }] = await Promise.all([
@@ -519,16 +604,10 @@ export async function getMenuData({ includeUnavailable = false } = {}) {
         .from("menu_categories")
         .select("*")
         .order("display_order", { ascending: true }),
-      includeUnavailable
-        ? supabase
-            .from("menu_items")
-            .select("*, menu_categories(name, slug)")
-            .order("display_order", { ascending: true })
-        : supabase
-            .from("menu_items")
-            .select("*, menu_categories(name, slug)")
-            .eq("is_available", true)
-            .order("display_order", { ascending: true }),
+      supabase
+        .from("menu_items")
+        .select("*, menu_categories(name, slug)")
+        .order("display_order", { ascending: true }),
     ]);
 
     if (!categories?.length && !items?.length) {
@@ -556,62 +635,106 @@ export async function getMenuData({ includeUnavailable = false } = {}) {
   }
 }
 
+const getCachedPublicEvents = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) return FALLBACK_EVENTS;
+    try {
+      const { data } = await supabase
+        .from("events")
+        .select("*")
+        .eq("is_published", true)
+        .order("event_date", { ascending: true });
+      return data?.length ? data : FALLBACK_EVENTS;
+    } catch {
+      return FALLBACK_EVENTS;
+    }
+  },
+  ["public-events-list"],
+  { revalidate: 120, tags: ["events"] }
+);
+
 export async function getEvents({ includeUnpublished = false } = {}) {
   if (!isSupabaseConfigured()) return FALLBACK_EVENTS;
-  try {
-    const supabase = await createClient();
-    let query = supabase
-      .from("events")
-      .select("*")
-      .order("event_date", { ascending: true });
-
-    if (!includeUnpublished) {
-      query = query.eq("is_published", true);
-    }
-
-    const { data } = await query;
-    return data?.length ? data : includeUnpublished ? [] : FALLBACK_EVENTS;
-  } catch {
-    return includeUnpublished ? [] : FALLBACK_EVENTS;
-  }
-}
-
-export async function getEventBySlug(slug) {
-  if (!isSupabaseConfigured()) {
-    return FALLBACK_EVENTS.find((e) => e.slug === slug) || null;
+  if (!includeUnpublished) {
+    return getCachedPublicEvents();
   }
   try {
     const supabase = await createClient();
     const { data } = await supabase
       .from("events")
       .select("*")
-      .eq("slug", slug)
-      .eq("is_published", true)
-      .single();
-    if (data) return data;
-    return FALLBACK_EVENTS.find((e) => e.slug === slug) || null;
+      .order("event_date", { ascending: true });
+    return data?.length ? data : [];
   } catch {
-    return FALLBACK_EVENTS.find((e) => e.slug === slug) || null;
+    return [];
   }
 }
 
+const getCachedEventBySlug = unstable_cache(
+  async (slug) => {
+    const supabase = createPublicClient();
+    if (!supabase) {
+      return FALLBACK_EVENTS.find((e) => e.slug === slug) || null;
+    }
+    try {
+      const { data } = await supabase
+        .from("events")
+        .select("*")
+        .eq("slug", slug)
+        .eq("is_published", true)
+        .single();
+      if (data) return data;
+      return FALLBACK_EVENTS.find((e) => e.slug === slug) || null;
+    } catch {
+      return FALLBACK_EVENTS.find((e) => e.slug === slug) || null;
+    }
+  },
+  ["public-event-by-slug"],
+  { revalidate: 120, tags: ["events"] }
+);
+
+export const getEventBySlug = cache(async (slug) => {
+  if (!isSupabaseConfigured()) {
+    return FALLBACK_EVENTS.find((e) => e.slug === slug) || null;
+  }
+  return getCachedEventBySlug(slug);
+});
+
+const getCachedPublicGallery = unstable_cache(
+  async () => {
+    const supabase = createPublicClient();
+    if (!supabase) return FALLBACK_GALLERY;
+    try {
+      const { data } = await supabase
+        .from("gallery")
+        .select("id, title, alt_text, category, image_url, display_order")
+        .eq("is_published", true)
+        .order("display_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      return data?.length ? data : FALLBACK_GALLERY;
+    } catch {
+      return FALLBACK_GALLERY;
+    }
+  },
+  ["public-gallery-images"],
+  { revalidate: 300, tags: ["gallery"] }
+);
+
 export async function getGalleryImages({ includeUnpublished = false } = {}) {
   if (!isSupabaseConfigured()) return FALLBACK_GALLERY;
+  if (!includeUnpublished) {
+    return getCachedPublicGallery();
+  }
   try {
     const supabase = await createClient();
-    let query = supabase
+    const { data } = await supabase
       .from("gallery")
       .select("*")
       .order("display_order", { ascending: true })
       .order("created_at", { ascending: false });
-
-    if (!includeUnpublished) {
-      query = query.eq("is_published", true);
-    }
-
-    const { data } = await query;
-    return data?.length ? data : includeUnpublished ? [] : FALLBACK_GALLERY;
+    return data?.length ? data : [];
   } catch {
-    return includeUnpublished ? [] : FALLBACK_GALLERY;
+    return [];
   }
 }

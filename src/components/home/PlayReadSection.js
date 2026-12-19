@@ -40,7 +40,6 @@ export default function PlayReadSection() {
                   src="/images/play-chess.jpg"
                   alt="Chess board and pieces on a wooden café table at The Third Place"
                   fill
-                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover object-[center_72%]"
                 />
@@ -80,7 +79,6 @@ export default function PlayReadSection() {
                   src="/images/read-books.jpg"
                   alt="Curated books and calm reading space at The Third Place"
                   fill
-                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />

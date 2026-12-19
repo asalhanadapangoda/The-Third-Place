@@ -17,6 +17,10 @@ import Container from "@/components/ui/Container";
 import SectionHeading from "@/components/ui/SectionHeading";
 import Button from "@/components/ui/Button";
 import ContactForm from "@/components/forms/ContactForm";
+import JsonLd from "@/components/seo/JsonLd";
+import FaqSection, { SPACE_FAQS } from "@/components/seo/FaqSection";
+import { buildPageMetadata } from "@/lib/seo/metadata";
+import { spaceServicesSchema } from "@/lib/seo/schema";
 import { getPageContent } from "@/lib/utils/data";
 import { getOptimizedImageUrl } from "@/lib/cloudinary/url";
 import {
@@ -25,12 +29,12 @@ import {
   SPACE_ZONES,
 } from "@/lib/data/spaces";
 
-export const metadata = {
-  title: "Our Space — Podcast Studio, Coworking & Community Corners",
-  alternates: { canonical: "/space" },
+export const metadata = buildPageMetadata({
+  title: "Podcast Studio, Coworking & Space",
   description:
-    "The Third Place is a community space built to work, create, and connect at TRACE Expert City, Colombo 10—featuring a Podcast Space, Coworking Corner, Meeting Space, Espresso Bar, Mini Library, and more.",
-};
+    "Explore The Third Place at Bay X, TRACE Expert City, Colombo 10: Podcast Space (from LKR 3,000/hr), Coworking Corner, Meeting & Events Spaces, and more.",
+  path: "/space",
+});
 
 const ZONE_ICONS = {
   chess: Crown,
@@ -49,6 +53,7 @@ export default async function SpacePage() {
 
   return (
     <>
+      <JsonLd data={spaceServicesSchema()} />
       {/* 1. Space Hero */}
       <section className="py-14 sm:py-24 bg-cream border-b border-brown/12">
         <Container>
@@ -82,7 +87,7 @@ export default async function SpacePage() {
                   alt="Warm botanical interior of The Third Place café at TRACE Expert City"
                   fill
                   priority
-                  unoptimized
+                  fetchPriority="high"
                   sizes="(max-width: 1024px) 100vw, 48vw"
                   className="object-cover"
                 />
@@ -102,7 +107,6 @@ export default async function SpacePage() {
                   src="/images/podcast-space.jpg"
                   alt="The Third Place Podcast Space studio with brick arches, armchairs, and dual-camera tripods"
                   fill
-                  unoptimized
                   sizes="(max-width: 1024px) 100vw, 58vw"
                   className="object-cover transition-transform duration-700 group-hover:scale-105"
                 />
@@ -260,6 +264,13 @@ export default async function SpacePage() {
           </div>
         </Container>
       </section>
+
+      {/* 5. Space & Booking FAQ (AEO) */}
+      <FaqSection
+        faqs={SPACE_FAQS}
+        eyebrow="Space & Studio FAQ"
+        title="Booking & coworking questions answered"
+      />
     </>
   );
 }

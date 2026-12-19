@@ -1,4 +1,4 @@
-import { logServerError } from "@/lib/security/logger";
+import { logServerError } from "./logger.js";
 
 /**
  * Distributed-ready sliding-window rate limiter & request-origin guard.

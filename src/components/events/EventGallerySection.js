@@ -68,7 +68,6 @@ export default function EventGallerySection({ photos = [], eventTitle = "Event" 
               src={getOptimizedImageUrl(photoUrl, { width: 800, height: 600 })}
               alt={`${eventTitle} gallery photo ${idx + 1}`}
               fill
-              unoptimized
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               className="object-cover transition-transform duration-500 group-hover:scale-105"
             />
@@ -117,7 +116,6 @@ export default function EventGallerySection({ photos = [], eventTitle = "Event" 
                 src={getOptimizedImageUrl(validPhotos[activeIdx], { width: 1600 })}
                 alt={`${eventTitle} gallery photo ${activeIdx + 1}`}
                 fill
-                unoptimized
                 sizes="95vw"
                 className="object-contain"
               />

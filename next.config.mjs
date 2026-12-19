@@ -18,6 +18,10 @@ const securityHeaders = [
 const nextConfig = {
   poweredByHeader: false,
   compress: true,
+  outputFileTracingRoot: import.meta.dirname,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "date-fns", "motion"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
@@ -54,7 +58,7 @@ const nextConfig = {
         ],
       },
       {
-        source: "/(logo|icons)/:path*",
+        source: "/(logo|icons|images)/:path*",
         headers: [
           {
             key: "Cache-Control",
@@ -65,6 +69,7 @@ const nextConfig = {
     ];
   },
   turbopack: {
+    root: import.meta.dirname,
     rules: {
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],

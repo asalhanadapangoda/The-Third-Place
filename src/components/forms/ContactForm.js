@@ -82,7 +82,10 @@ export default function ContactForm({
       />
 
       {serverState.status === "error" && (
-        <div className="flex items-start gap-3 rounded-xl border border-terracotta/40 bg-terracotta/10 p-4 text-sm text-brown">
+        <div
+          role="alert"
+          className="flex items-start gap-3 rounded-xl border border-terracotta/40 bg-terracotta/10 p-4 text-sm text-brown"
+        >
           <AlertCircle className="h-5 w-5 text-terracotta shrink-0 mt-0.5" />
           <p>{serverState.message}</p>
         </div>
@@ -100,11 +103,15 @@ export default function ContactForm({
             id="enquiry-name"
             type="text"
             placeholder="Amaya Perera"
+            aria-invalid={Boolean(errors.name)}
+            aria-describedby={errors.name ? "enquiry-name-error" : undefined}
             {...register("name")}
             className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
           />
           {errors.name && (
-            <p className="mt-1.5 text-xs text-terracotta">{errors.name.message}</p>
+            <p id="enquiry-name-error" className="mt-1.5 text-xs text-terracotta">
+              {errors.name.message}
+            </p>
           )}
         </div>
 
@@ -119,11 +126,15 @@ export default function ContactForm({
             id="enquiry-email"
             type="email"
             placeholder="amaya@example.com"
+            aria-invalid={Boolean(errors.email)}
+            aria-describedby={errors.email ? "enquiry-email-error" : undefined}
             {...register("email")}
             className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none"
           />
           {errors.email && (
-            <p className="mt-1.5 text-xs text-terracotta">{errors.email.message}</p>
+            <p id="enquiry-email-error" className="mt-1.5 text-xs text-terracotta">
+              {errors.email.message}
+            </p>
           )}
         </div>
       </div>
@@ -212,11 +223,15 @@ export default function ContactForm({
           id="enquiry-message"
           rows={4}
           placeholder="Tell us about your visit, gathering, or question..."
+          aria-invalid={Boolean(errors.message)}
+          aria-describedby={errors.message ? "enquiry-message-error" : undefined}
           {...register("message")}
           className="w-full rounded-xl border border-brown/20 bg-cream px-4 py-3 font-sans text-base sm:text-sm text-brown placeholder:text-brown/40 focus:border-primary focus:outline-none resize-y"
         />
         {errors.message && (
-          <p className="mt-1.5 text-xs text-terracotta">{errors.message.message}</p>
+          <p id="enquiry-message-error" className="mt-1.5 text-xs text-terracotta">
+            {errors.message.message}
+          </p>
         )}
       </div>
 

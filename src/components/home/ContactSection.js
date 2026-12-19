@@ -103,9 +103,15 @@ export default function ContactSection({ settings, asH1 = false }) {
                 <p className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-terracotta">
                   Send a Note
                 </p>
-                <h3 className="font-display text-3xl font-semibold text-brown mt-1">
-                  We’d love to hear from you.
-                </h3>
+                {asH1 ? (
+                  <h2 className="font-display text-3xl font-semibold text-brown mt-1">
+                    We’d love to hear from you.
+                  </h2>
+                ) : (
+                  <h3 className="font-display text-3xl font-semibold text-brown mt-1">
+                    We’d love to hear from you.
+                  </h3>
+                )}
               </div>
               <ContactForm />
             </div>

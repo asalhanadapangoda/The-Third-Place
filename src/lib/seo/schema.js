@@ -1,12 +1,14 @@
 /**
- * JSON-LD builders (schema.org). Only verified data is emitted:
- * - phone / address / socials / hours come from site_settings (admin-managed)
- * - geo and price range come from optional env vars (omitted when unset)
+ * Unified Schema.org JSON-LD builders with consistent `@id` entity linking.
+ * Only verified, visible website data is emitted (no fake reviews, ratings, or claims).
  */
 
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000"
 ).replace(/\/$/, "");
+
+export const CAFE_ID = `${SITE_URL}/#cafe`;
+export const WEBSITE_ID = `${SITE_URL}/#website`;
 
 const WEEK = [
   "Monday",
@@ -24,7 +26,7 @@ function to24h(h, m, meridiem) {
   return `${String(hour).padStart(2, "0")}:${m || "00"}`;
 }
 
-/** Converts admin rows like {days:"Monday – Friday", time:"8:00 AM – 9:00 PM"}. Unparseable rows are skipped. */
+/** Converts admin rows like {days:"Monday – Friday", time:"8:30 AM – 7:30 PM"}. Unparseable rows are skipped. */
 export function parseOpeningHours(rows = []) {
   const specs = [];
   for (const row of rows || []) {
@@ -62,6 +64,17 @@ export function parseOpeningHours(rows = []) {
   return specs;
 }
 
+export function postalAddressSchema() {
+  return {
+    "@type": "PostalAddress",
+    streetAddress: "Bay X, TRACE Expert City",
+    addressLocality: "Colombo 10",
+    addressRegion: "Western Province",
+    postalCode: "01000",
+    addressCountry: "LK",
+  };
+}
+
 export function cafeSchema(settings = {}) {
   const lat = parseFloat(process.env.NEXT_PUBLIC_BUSINESS_LAT || "");
   const lng = parseFloat(process.env.NEXT_PUBLIC_BUSINESS_LNG || "");
@@ -70,24 +83,45 @@ export function cafeSchema(settings = {}) {
   const digits = String(settings.whatsapp_number || "94772201989");
 
   const data = {
-    "@context": "https://schema.org",
     "@type": "CafeOrCoffeeShop",
-    "@id": `${SITE_URL}/#cafe`,
+    "@id": CAFE_ID,
     name: settings.site_name || "The Third Place",
     slogan: settings.tagline || "Not Home. Not Work. Just Right.",
     description:
-      "Coffee shop and community space at TRACE Expert City, Colombo 10, Sri Lanka. Specialty coffee, board games, books and community events.",
+      "Specialty coffee shop and community space at Bay X, TRACE Expert City, Colombo 10, Sri Lanka—offering espresso, Ceylon tea, a podcast recording studio, coworking corners, meeting and events spaces, books, and board games.",
     url: SITE_URL,
     telephone: `+${digits}`,
     image: [`${SITE_URL}/opengraph-image`],
-    logo: `${SITE_URL}/logo/the-third-place-logo.svg`,
-    hasMenu: `${SITE_URL}/menu`,
-    address: {
-      "@type": "PostalAddress",
-      streetAddress: "TRACE Expert City",
-      addressLocality: "Colombo 10",
-      addressCountry: "LK",
+    logo: {
+      "@type": "ImageObject",
+      url: `${SITE_URL}/logo/the-third-place-logo.png`,
     },
+    hasMenu: `${SITE_URL}/menu`,
+    servesCuisine: ["Specialty Coffee", "Ceylon Tea", "Café Bakery"],
+    address: postalAddressSchema(),
+    areaServed: {
+      "@type": "City",
+      name: "Colombo",
+    },
+    knowsAbout: [
+      "Specialty Coffee",
+      "Ceylon Tea",
+      "Community Third Place",
+      "Coworking Space",
+      "Podcast Recording Studio",
+      "Board Games",
+      "Community Events",
+    ],
+    amenityFeature: [
+      { "@type": "LocationFeatureSpecification", name: "Espresso Bar", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Podcast Recording Space", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Coworking Corner", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Meeting Space", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Events Space", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Mini Library", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Chess & Board Games Corner", value: true },
+      { "@type": "LocationFeatureSpecification", name: "Music Corner", value: true },
+    ],
   };
 
   if (settings.email) data.email = settings.email;
@@ -98,6 +132,28 @@ export function cafeSchema(settings = {}) {
   if (hours.length) data.openingHoursSpecification = hours;
   if (sameAs.length) data.sameAs = sameAs;
   return data;
+}
+
+export function websiteSchema(settings = {}) {
+  return {
+    "@type": "WebSite",
+    "@id": WEBSITE_ID,
+    url: SITE_URL,
+    name: settings.site_name || "The Third Place",
+    description:
+      settings.seo_description ||
+      "Specialty coffee shop and community space at TRACE Expert City, Colombo 10, Sri Lanka.",
+    inLanguage: "en",
+    publisher: { "@id": CAFE_ID },
+  };
+}
+
+/** Root @graph connecting CafeOrCoffeeShop and WebSite cleanly without duplicate contexts. */
+export function siteGraphSchema(settings = {}) {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [cafeSchema(settings), websiteSchema(settings)],
+  };
 }
 
 export function breadcrumbSchema(items) {
@@ -121,6 +177,110 @@ export function faqSchema(faqs) {
       "@type": "Question",
       name: f.q,
       acceptedAnswer: { "@type": "Answer", text: f.a },
+    })),
+  };
+}
+
+export function aboutPageSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "AboutPage",
+    "@id": `${SITE_URL}/story#webpage`,
+    url: `${SITE_URL}/story`,
+    name: "Our Story — The Philosophy of a Third Place",
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@id": CAFE_ID },
+  };
+}
+
+export function contactPageSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "@id": `${SITE_URL}/contact#webpage`,
+    url: `${SITE_URL}/contact`,
+    name: "Contact & Directions — The Third Place, TRACE Expert City",
+    isPartOf: { "@id": WEBSITE_ID },
+    mainEntity: { "@id": CAFE_ID },
+  };
+}
+
+export function spaceServicesSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "@id": `${SITE_URL}/space#webpage`,
+    url: `${SITE_URL}/space`,
+    name: "Our Space — Podcast Studio, Coworking & Community Corners",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": CAFE_ID },
+    mainEntity: {
+      "@type": "OfferCatalog",
+      name: "Spaces & Studio Bookings at The Third Place",
+      itemListElement: [
+        {
+          "@type": "Service",
+          name: "Podcast Space — Space Only",
+          serviceType: "Podcast Recording Studio Rental",
+          description:
+            "Ready-to-record podcast studio access at TRACE Expert City, Colombo 10. Bring your own recording gear.",
+          provider: { "@id": CAFE_ID },
+          areaServed: { "@type": "City", name: "Colombo" },
+          offers: {
+            "@type": "Offer",
+            price: "3000",
+            priceCurrency: "LKR",
+            unitText: "hour",
+            availability: "https://schema.org/InStock",
+          },
+        },
+        {
+          "@type": "Service",
+          name: "Podcast Space — Full Production Setup",
+          serviceType: "Podcast Recording & Editing Package",
+          description:
+            "Complete podcast studio package including equipment and clip-on microphone setup (LKR 15,000) plus audio/video editing (LKR 10,000).",
+          provider: { "@id": CAFE_ID },
+          areaServed: { "@type": "City", name: "Colombo" },
+          offers: {
+            "@type": "Offer",
+            price: "25000",
+            priceCurrency: "LKR",
+            availability: "https://schema.org/InStock",
+          },
+        },
+        {
+          "@type": "Service",
+          name: "Meeting Space & Events Space",
+          serviceType: "Meeting & Community Event Venue",
+          description:
+            "Dedicated meeting and flexible event spaces for workshops, panel talks, team brainstorms, and community meetups at TRACE Expert City.",
+          provider: { "@id": CAFE_ID },
+          areaServed: { "@type": "City", name: "Colombo" },
+        },
+      ],
+    },
+  };
+}
+
+export function imageGallerySchema(images = []) {
+  const valid = (images || []).filter((img) => img?.image_url).slice(0, 20);
+  if (!valid.length) return null;
+  return {
+    "@context": "https://schema.org",
+    "@type": "ImageGallery",
+    "@id": `${SITE_URL}/gallery#gallery`,
+    url: `${SITE_URL}/gallery`,
+    name: "The Third Place Photo Gallery — TRACE Expert City, Colombo 10",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": CAFE_ID },
+    image: valid.map((img) => ({
+      "@type": "ImageObject",
+      contentUrl: img.image_url.startsWith("http")
+        ? img.image_url
+        : `${SITE_URL}${img.image_url}`,
+      name: img.title,
+      description: img.alt_text || img.title,
     })),
   };
 }
@@ -153,10 +313,38 @@ export function menuSchema(categories = [], items = []) {
   return {
     "@context": "https://schema.org",
     "@type": "Menu",
+    "@id": `${SITE_URL}/menu#menu`,
     name: "The Third Place Menu",
     url: `${SITE_URL}/menu`,
     inLanguage: "en",
+    mainEntityOfPage: `${SITE_URL}/menu`,
     hasMenuSection: sections,
+  };
+}
+
+export function eventListSchema(events = []) {
+  const valid = (events || []).filter((e) => e?.slug && e?.title).slice(0, 20);
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    "@id": `${SITE_URL}/events#webpage`,
+    url: `${SITE_URL}/events`,
+    name: "Community Events at The Third Place, Colombo 10",
+    isPartOf: { "@id": WEBSITE_ID },
+    about: { "@id": CAFE_ID },
+    ...(valid.length
+      ? {
+          mainEntity: {
+            "@type": "ItemList",
+            itemListElement: valid.map((evt, index) => ({
+              "@type": "ListItem",
+              position: index + 1,
+              url: `${SITE_URL}/events/${evt.slug}`,
+              name: evt.title,
+            })),
+          },
+        }
+      : {}),
   };
 }
 
@@ -176,15 +364,10 @@ export function eventSchema(event) {
     location: {
       "@type": "Place",
       name: "The Third Place",
-      address: {
-        "@type": "PostalAddress",
-        streetAddress: "TRACE Expert City",
-        addressLocality: "Colombo 10",
-        addressCountry: "LK",
-      },
+      address: postalAddressSchema(),
     },
     ...(event.poster_url ? { image: [event.poster_url] } : {}),
-    organizer: { "@type": "Organization", name: "The Third Place", url: SITE_URL },
+    organizer: { "@id": CAFE_ID },
     url: `${SITE_URL}/events/${event.slug}`,
   };
 }
